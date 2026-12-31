@@ -1,0 +1,114 @@
+"""Falhas reais reproduzidas sem rede, hook, Git ou instalação do RTK."""
+from contextlib import redirect_stderr
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import adaptador
+import contexto
+from dados_json import ler_json
+import medir
+
+BASE = Path(__file__).resolve().parent
+
+
+class Regressao(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="teste com espaço ")
+        self.addCleanup(tmp.cleanup)
+        self.pasta = Path(tmp.name)
+
+    def cli(self, arquivo, *args, entrada=""):
+        return subprocess.run([sys.executable, "-S", str(BASE / arquivo), *args],
+                              cwd=self.pasta, capture_output=True, text=True,
+                              input=entrada, timeout=15)
+
+    def test_comando_duplicado(self):
+        resposta = self.cli("adaptador.py", entrada='{"command":"git status","command":"ls"}')
+        self.assertNotEqual(resposta.returncode, 0)
+        self.assertEqual(resposta.stdout, "")
+        self.assertNotIn("Traceback", resposta.stderr)
+
+    def test_duplicata_interna_e_numeros_invalidos(self):
+        for valor in ('{"obj":{"id":"a","id":"b"}}', 'NaN', 'Infinity', '-Infinity', '1e9999'):
+            with self.subTest(valor=valor), self.assertRaises(ValueError):
+                ler_json(valor)
+
+    def test_evento_ambiguo(self):
+        for linha in ('{"id":" "}', '{"id":"a","id":"b"}', '{"id":"c","v":NaN}'):
+            with self.assertRaises(ValueError):
+                list(contexto.eventos([linha]))
+
+    def test_eventos_do_exemplo(self):
+        texto = (BASE / "exemplos/estados.jsonl").read_text(encoding="utf-8")
+        resposta = self.cli("contexto.py", "eventos", entrada=texto)
+        self.assertEqual(resposta.returncode, 0)
+        self.assertEqual([json.loads(s)["estado"] for s in resposta.stdout.splitlines()],
+                         ["A", "B", "A"])
+
+    def test_sem_proposta_do_hook(self):
+        evento = dict(tool_name="Bash", hook_event_name="PreToolUse",
+                      tool_input={"command": "ls"})
+        with patch("adaptador.shutil.which", return_value="rtk"), \
+                patch("adaptador.subprocess.run", return_value=SimpleNamespace(stdout="")):
+            self.assertIsNone(adaptador.propor_codex(evento))
+
+    def test_rtk_interrompido(self):
+        (self.pasta / "a").touch()
+        for erro in (subprocess.TimeoutExpired("rtk", 15), subprocess.CalledProcessError(1, "rtk")):
+            with patch("contexto.executar", side_effect=erro), redirect_stderr(io.StringIO()) as log:
+                self.assertEqual(contexto.conferir(self.pasta), '"a"\n')
+                self.assertIn("JSONL", log.getvalue())
+
+    def test_pasta_muda_na_falha(self):
+        with patch("contexto.os.listdir", side_effect=[["a"], ["b"]]), \
+                patch("contexto.executar", side_effect=FileNotFoundError):
+            with self.assertRaises(RuntimeError):
+                contexto.conferir(self.pasta)
+
+    def test_nao_sobrescrever_amostra(self):
+        arquivo = self.pasta / "amostra-000.md"
+        arquivo.write_bytes(b"existente")
+        with patch("medir.shutil.which", return_value="teste"), self.assertRaises(ValueError):
+            medir.comparar(1, self.pasta)
+        self.assertEqual(arquivo.read_bytes(), b"existente")
+
+    def test_limites_cli(self):
+        for campo, valor in [("--arquivos", "0"), ("--arquivos", "1001"),
+                             ("--preco-milhao", "nan"), ("--preco-milhao", "-1")]:
+            resposta = self.cli("medir.py", "--saida", "medicao", campo, valor)
+            self.assertEqual(resposta.returncode, 2)
+            self.assertFalse((self.pasta / "medicao").exists())
+
+    def test_recuperacao_expirada(self):
+        falso = SimpleNamespace(__version__="teste",
+                                get_encoding=lambda _: SimpleNamespace(encode_ordinary=list))
+        with patch.dict(sys.modules, tiktoken=falso), \
+                patch("medir.shutil.which", return_value="teste"), \
+                patch("medir.recuperar", side_effect=subprocess.TimeoutExpired("rtk", 15)), \
+                patch("medir.executar", side_effect=["amostra-000.md\n", "corte\n",
+                                                     "amostra-000.md\n", "rtk teste"]):
+            rel, textos = medir.comparar(1, self.pasta)
+        self.assertIn("erro", rel)
+        self.assertFalse(rel["medidas"]["rtk_com_recall"]["exato"])
+        self.assertEqual(textos["recall"], "")
+
+    def test_anonimizacao(self):
+        texto = "-rw-r--r-- 1 pessoa equipe 6 Jan 01 12:30 amostra-000.md\n"
+        texto += "[+1 hidden: rtk recall 12345678]\n"
+        saida = medir.limpar(texto)
+        self.assertIn("user group", saida)
+        self.assertIn("recall <ID>", saida)
+        for dado in ("pessoa", "equipe", "12345678"):
+            self.assertNotIn(dado, saida)
+
+    def test_guia_na_pasta_errada(self):
+        resposta = self.cli("contexto.py", "trechos", "ausente.md", "teste")
+        self.assertNotEqual(resposta.returncode, 0)
+        self.assertNotIn("Traceback", resposta.stderr)

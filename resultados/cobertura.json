@@ -1,0 +1,51 @@
+[
+  {
+    "arquivos": 10,
+    "visiveis": 10,
+    "recuperados": 0,
+    "total": 10,
+    "exato": true
+  },
+  {
+    "arquivos": 49,
+    "visiveis": 49,
+    "recuperados": 0,
+    "total": 49,
+    "exato": true
+  },
+  {
+    "arquivos": 50,
+    "visiveis": 50,
+    "recuperados": 0,
+    "total": 50,
+    "exato": true
+  },
+  {
+    "arquivos": 51,
+    "visiveis": 50,
+    "recuperados": 1,
+    "total": 51,
+    "exato": true
+  },
+  {
+    "arquivos": 75,
+    "visiveis": 50,
+    "recuperados": 25,
+    "total": 75,
+    "exato": true
+  },
+  {
+    "arquivos": 100,
+    "visiveis": 50,
+    "recuperados": 50,
+    "total": 100,
+    "exato": true
+  },
+  {
+    "arquivos": 250,
+    "visiveis": 50,
+    "recuperados": 200,
+    "total": 250,
+    "exato": true
+  }
+]

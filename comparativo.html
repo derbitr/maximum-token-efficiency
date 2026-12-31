@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quanto texto chega ao agente? · Maximum Token Efficiency</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3f5;color:#171a20;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:22px 4vw 44px}a{color:#1d478a;text-underline-offset:4px}header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{font-size:14px}header{padding-bottom:16px;border-bottom:1px solid #c8cdd6}h1{font-size:clamp(30px,4.2vw,50px);letter-spacing:-.045em;line-height:1.08;margin:32px 0 10px}
+h2{font-size:20px;line-height:1.22;margin:0 0 16px}p{margin:8px 0 16px;max-width:80ch}#intro{color:#4b5260}
+section,aside{background:white;border-radius:17px;padding:clamp(16px,2.3vw,28px)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:16px;margin:24px 0 16px}
+aside{background:#171a20;color:#fff}aside span{color:#c7d0df}#delta{font-size:clamp(28px,3.6vw,42px);font-weight:720;letter-spacing:-.04em;margin-bottom:4px}
+select{display:block;width:100%;padding:10px 7px;border:1px solid #b7bfcc;border-radius:7px;font:inherit;color:#15181d;background:#fff;margin:4px 0 13px}
+input{accent-color:#2859b5;width:18px;height:18px;vertical-align:middle;margin:0 6px 0 0}label{display:block;font-size:15px;margin:8px 0;cursor:pointer}
+.track{background:#393f49;border-radius:4px;height:13px;margin:7px 0 16px}.track i{display:block;background:#9fbcfb;height:100%;border-radius:4px}#barA{background:#d9dee7}
+#nota{font-size:14px;color:#c9d1de;margin-bottom:0}.row{font-size:15px}.row strong{font-size:19px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:20px}th,td{text-align:right;padding:9px 4px;border-bottom:1px solid #e0e3e9}th:first-child,td:first-child{text-align:left}tfoot{font-weight:700}#aviso{background:#e9effb;border-left:3px solid #315fb1;padding:12px 14px;color:#1b3155}
+#aviso p{margin:0}details{margin:16px 0 0}summary{cursor:pointer;font-weight:650}footer{margin-top:24px}code{overflow-wrap:anywhere}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #2760c8}
+@media(max-width:730px){.grid{grid-template-columns:1fr}table{font-size:14px}header{align-items:flex-start}th,td{padding:8px 2px}.row{gap:6px}#intro{font-size:15px}}
+#ciclo{margin-top:16px}#ciclo p{margin:.7em 0}#ciclo .custos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#ciclo .custos div{padding:16px;background:#f1f3f6;border-radius:10px;font-size:14px;color:#444d5a}
+#ciclo strong{display:block;font-size:clamp(20px,2.4vw,27px);letter-spacing:-.035em;color:#161d28}
+#ciclo input{display:block;width:100%;margin:10px 0 14px}#tarefa{font-size:18px;font-weight:700}
+#ciclo button{background:#edf2fc;color:#153f82;border:1px solid #cad6ee;border-radius:8px;font:inherit;padding:9px 15px;cursor:pointer}
+#ponto{border-left:3px solid #315fb1;padding-left:14px}#ciclo small{display:block;color:#505967;margin-top:14px}
+@media(max-width:570px){#ciclo .custos{grid-template-columns:1fr;gap:6px}#ciclo .custos div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px}}
+#leitura{border-left:4px solid #222;margin:20px 0 30px}#leitura small{color:#515868;letter-spacing:.04em}#leitura b{display:block;font-size:clamp(17px,2.1vw,22px)}
+#revelar{padding:10px 15px;margin-top:14px;background:#1d222b;color:white;border:0;border-radius:8px;font:inherit;cursor:pointer}
+#regra{margin-top:20px;border-top:1px solid #ddd;padding-top:15px}#regra p{margin-bottom:0}
+.etapas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.etapas div{background:white;padding:17px;border-radius:12px;font-size:14px}.etapas strong{display:block;font-size:30px;margin:4px 0}.etapas div:last-child{background:#e1eafa;color:#173a73}
+@media(max-width:730px){.etapas{grid-template-columns:1fr;gap:6px}.etapas div{padding:14px}.etapas strong{font-size:22px}.etapas div::first-line{line-height:1.8}.etapas div{overflow-wrap:anywhere}}
+@media(max-width:520px){.etapas strong{float:none;font-size:22px}select{min-width:0;font-size:14px}.grid>*{min-width:0}}
+</style>
+<main>
+<header><b>Eficiência de tokens</b><a href="demo.html">Ver os 75 arquivos</a></header>
+<h1>Você liberaria o lote 47?</h1>
+<p id="intro">O primeiro agente encontrou uma aprovação. O que você precisa conferir antes de agir?</p>
+<section id="leitura">
+<div><small>RELATÓRIO &nbsp; / &nbsp; LINHA 47</small><b>O lote pode seguir para publicação.</b></div>
+<button id="revelar" aria-controls="regra" aria-expanded="false">Buscar outra decisão ↓</button>
+<div hidden id="regra"><small>RELATÓRIO &nbsp; / &nbsp; LINHA 871</small><b>Publicação suspensa até nova auditoria.</b>
+<p>O lote fica bloqueado. Para o próximo agente, registre a suspensão, a fonte e a pendência da auditoria. As duas janelas com a decisão e a ressalva ocuparam 103 tokens em vez de 7.205.</p></div>
+</section>
+<h2>O que mudou em cada etapa?</h2>
+<p>Mesmos 75 nomes, duas decisões e 12 mudanças de estado. Tokens devolvidos por comandos fixos.</p>
+<div class="etapas">
+<div>01 &nbsp; Leitura integral<strong id="etapa1"></strong>Listagem, relatório e eventos completos.</div>
+<div>02 &nbsp; RTK na listagem<strong id="etapa2"></strong>50 nomes no resumo e 25 recuperados.</div>
+<div>03 &nbsp; RTK e scripts<strong id="etapa3"></strong>Busca de trechos e filtro de estados por processo.</div>
+</div>
+<div class="grid">
+<section>
+<h2>Compare uma tarefa</h2>
+<label>Referência no Harness<select id="a">
+<option value="integral">Leitura integral</option>
+<option value="nativo">Busca e filtro de linhas iguais</option>
+<option value="nativo_especializado">Filtro por coluna com awk</option>
+<option value="rtk_direto">RTK direto com recall</option>
+</select></label>
+<label>Integração<select id="b">
+<option value="unificado">RTK e scripts</option>
+<option value="jsonl">Inventário JSONL sem RTK</option>
+<option value="simples">Nomes simples sem RTK</option>
+</select></label>
+<label><input id="cmd" type="checkbox">Somar texto dos comandos</label>
+<label><input id="skills" type="checkbox">Somar instruções à integração</label>
+<label>Instruções para a simulação<select id="guia">
+<option value="skills">Skill única · 396 tokens</option>
+<option value="historico">Três guias anteriores · 1.182 tokens</option>
+</select></label>
+</section>
+<aside aria-live="polite">
+<span id="unidade">Tokens de retorno</span>
+<div id="delta"></div>
+<div id="saldo"></div>
+<div class="row"><span>Referência</span><strong id="totalA"></strong></div>
+<div class="track"><i id="barA"></i></div>
+<div class="row"><span>Integração</span><strong id="totalB"></strong></div>
+<div class="track"><i id="barB"></i></div>
+<p id="nota"></p>
+</aside>
+</div>
+<section>
+<h2>Onde a diferença aparece</h2>
+<table><thead><tr><th>Etapa</th><th>Referência</th><th>Integração</th></tr></thead><tbody id="linhas"></tbody><tfoot id="soma"></tfoot></table>
+<p id="aviso"></p>
+<details><summary>Por que o resumo isolado ficou de fora?</summary>
+<p>O RTK devolveu 50 de 75 nomes em 617 tokens. A recuperação trouxe os outros 25 por 300 tokens. O resumo isolado não atende ao pedido de inventário completo.</p></details>
+<details><summary>O que foi medido?</summary>
+<p>Texto renderizado pela ferramenta Bash do DeepSeek Harness em um teste local com comandos fixos e dados fictícios. A contagem usa o200k_base. As opções somam o texto dos comandos e das instruções por leitura. A simulação deixa de fora o protocolo, o histórico, o raciocínio, a resposta do agente e o cache. Não calcula a fatura de uma sessão.</p>
+<p>Na integração, o recorte mantém duas linhas de cada lado das duas ocorrências de lote-47. O filtro compacta o JSON e remove repetições por identificador. O método é adequado quando o que importa são as transições.</p></details>
+</section>
+<section id="ciclo">
+<h2>Quando a leitura da skill compensa?</h2>
+<p>Repita a mesma tarefa com as rotas escolhidas acima. Esta simulação sempre inclui os comandos e usa as instruções selecionadas acima, mesmo com as caixas desmarcadas.</p>
+<div class="row"><label for="vezes" id="tarefa">Tarefas iguais · <output id="num" for="vezes">1</output></label><button type="button" id="exemplo">Comparar em 3 tarefas</button></div>
+<input type="range" min="1" max="30" value="1" id="vezes">
+<div class="custos">
+<div>Referência<strong id="puro"></strong></div>
+<div>Uma leitura inicial<strong id="unica"></strong></div>
+<div>Leitura a cada tarefa<strong id="sempre"></strong></div>
+</div>
+<p id="ponto" aria-live="polite"></p>
+<small>Totais em tokens de texto. A leitura única pressupõe que as instruções continuem disponíveis sem novo custo. O modelo de cobrança e o cache de cada cliente podem mudar esse resultado.</small>
+</section>
+<footer><a href="agentes.html">Comparar sem skill, V1 e V2</a><a href="docs/agentes.md">Primeiro piloto no OpenDesign</a><a href="skills/eficiencia-de-tokens/SKILL.md">Ler a skill</a><a href="docs/harness.md">Método e limites</a><a href="resultados/comparacao.json">Contagens</a><a href="resultados/retornos.json">Saídas originais normalizadas</a></footer>
+</main>
+<script>
+const rel={"tokenizador": "o200k_base", "tiktoken": "0.12.0", "skills": {"eficiencia-de-tokens": 396}, "historico": {"economia-de-tokens-e-gestao-de-threads": 372, "foco-estrito-e-anti-desvio": 295, "rtk-cobertura": 515}, "rotas": {"integral": {"nomes": 75, "politica_completa": true, "eventos": 120, "mudancas_corretas": true, "completa": true, "partes": [1842, 7205, 1560], "retorno": 10607, "comandos": 11}, "so_resumo": {"nomes": 50, "politica_completa": true, "eventos": 120, "mudancas_corretas": true, "completa": false, "partes": [617, 7205, 1560], "retorno": 9382, "comandos": 13}, "rtk_direto": {"nomes": 75, "politica_completa": true, "eventos": 120, "mudancas_corretas": true, "completa": true, "partes": [917, 7205, 1560], "retorno": 9682, "comandos": 19}, "recuperado": {"nomes": 75, "politica_completa": true, "eventos": 120, "mudancas_corretas": true, "completa": true, "partes": [917, 7205, 1560], "retorno": 9682, "comandos": 15}, "mais_recorte": {"nomes": 75, "politica_completa": true, "eventos": 120, "mudancas_corretas": true, "completa": true, "partes": [917, 103, 1560], "retorno": 2580, "comandos": 25}, "com_recall": {"nomes": 75, "politica_completa": true, "eventos": 12, "mudancas_corretas": true, "completa": true, "partes": [917, 103, 156], "retorno": 1176, "comandos": 32}, "unificado": {"nomes": 75, "politica_completa": true, "eventos": 12, "mudancas_corretas": true, "completa": true, "partes": [917, 103, 120], "retorno": 1140, "comandos": 35}, "jsonl": {"nomes": 75, "politica_completa": true, "eventos": 12, "mudancas_corretas": true, "completa": true, "partes": [525, 103, 120], "retorno": 748, "comandos": 35}, "simples": {"nomes": 75, "politica_completa": true, "eventos": 12, "mudancas_corretas": true, "completa": true, "partes": [450, 103, 120], "retorno": 673, "comandos": 32}, "nativo": {"nomes": 75, "politica_completa": true, "eventos": 60, "mudancas_corretas": true, "completa": true, "partes": [450, 104, 780], "retorno": 1334, "comandos": 22}, "nativo_especializado": {"nomes": 75, "politica_completa": true, "eventos": 12, "mudancas_corretas": true, "completa": true, "partes": [450, 104, 156], "retorno": 710, "comandos": 39}}, "contraprova": {"teste_colunas": {"transicoes": 12, "correto": true, "linhas": 60, "tokens": 780}, "teste_compacto": {"transicoes": 12, "correto": true, "linhas": 12, "tokens": 120}}};
+const el=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString('pt-BR');
+for(const [i,k] of ["integral","rtk_direto","unificado"].entries())el("etapa"+(i+1)).textContent=fmt(rel.rotas[k].retorno);
+el('revelar').onclick=()=>{
+ const painel=el('regra');
+ painel.hidden=!painel.hidden;
+ el('revelar').setAttribute('aria-expanded',String(!painel.hidden));
+ el('revelar').textContent=painel.hidden?'Buscar outra decisão ↓':'Ocultar decisão ↑';
+};
+function instrucao(){return Object.values(rel[el("guia").value]).reduce((s,x)=>s+x,0)}
+function linha(alvo,n,a,b){
+ const tr=el(alvo).insertRow();
+ for(const v of [n,fmt(a),fmt(b)])tr.insertCell().textContent=v;
+}
+function simular(){
+ const a=rel.rotas[el("a").value],b=rel.rotas[el("b").value],n=Number(el("vezes").value);
+ const fixo=instrucao();
+ const base=a.retorno+a.comandos, integrado=b.retorno+b.comandos, diferenca=base-integrado;
+ const vantagem=n*diferenca-fixo;
+ el("num").textContent=n;
+ for(const [id,v] of [["puro",n*base],["unica",n*integrado+fixo],["sempre",n*(integrado+fixo)]])el(id).textContent=fmt(v);
+ const primeira=diferenca>0?Math.floor(fixo/diferenca)+1:null;
+ const limiar=primeira===null?"Com estas rotas, repetir a tarefa não compensa o custo das instruções.":
+     "Com uma leitura, a integração usa menos texto a partir da tarefa "+primeira+".";
+ el("ponto").textContent=limiar+" "+(vantagem===0?"Os totais empataram.":"Neste cenário, a leitura única usa "+fmt(Math.abs(vantagem))+" tokens "+(vantagem>0?"a menos":"a mais")+" que a referência.");
+}
+el("vezes").oninput=simular;
+el("exemplo").onclick=()=>{
+ el("a").value="nativo";el("b").value="unificado";el("vezes").value="3";el("guia").value="skills";
+ el("cmd").checked=el("skills").checked=true;mostrar();
+};
+function mostrar(){
+ simular();
+ const chave=el('a').value,rota=el('b').value,a=rel.rotas[chave],b=rel.rotas[rota];
+ const cmd=el('cmd').checked,leitura=el('skills').checked;
+ const custo=leitura?instrucao():0;
+ const A=a.retorno+(cmd?a.comandos:0),B=b.retorno+(cmd?b.comandos:0)+custo;
+ el('unidade').textContent=cmd||leitura?'Tokens dos textos selecionados':'Tokens de retorno';
+ el('delta').textContent=(Math.abs(A-B)*100/A).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'% '+(A>=B?'a menos':'a mais');
+ el('saldo').textContent=fmt(Math.abs(A-B))+' tokens de diferença';el('saldo').style.marginBottom='18px';
+ for(const [id,t] of [['A',A],['B',B]]){el('total'+id).textContent=fmt(t);el('bar'+id).style.width=(100*t/Math.max(A,B))+'%'}
+ el('linhas').replaceChildren();el('soma').replaceChildren();
+ ['Inventário','Regra e exceção','Estados'].forEach((n,i)=>linha('linhas',n,a.partes[i],b.partes[i]));
+ if(cmd)linha('linhas','Comandos',a.comandos,b.comandos);
+ if(leitura)linha('linhas','Instruções',0,custo);
+ linha('soma','Total',A,B);
+ el('nota').textContent=rota==='unificado'?'A listagem inclui o complemento recuperado. O recorte do documento e o filtro de estados são recursos da integração.':rota==='simples'?'Nomes simples permitem usar ls -1A. Nesta combinação o binário RTK não é chamado.':'A saída JSONL delimita nomes com caracteres especiais. Nesta combinação o binário RTK não é chamado.';
+ el('aviso').textContent=chave==='rtk_direto'?'O RTK foi usado apenas na listagem, com recall em uma segunda chamada. As outras leituras continuam integrais.':chave==='integral'?'A maior diferença está na leitura do documento. Para ver quanto sobra quando o próprio Harness já lê menos, troque a primeira opção pelo filtro por coluna.':chave==='nativo'?'O comando uniq reduz 120 mensagens a 60. O filtro por identificador mantém só as 12 mudanças, mesmo quando dois processos se alternam.':'O filtro por coluna devolveu 12 linhas. Inverter a ordem dos campos no mesmo JSON aumentou a saída para 60 linhas. A leitura por id manteve 12 nas duas ordens.';
+}
+for(const id of ['a','b','cmd','skills','guia'])el(id).onchange=mostrar;
+mostrar();
+</script></html>

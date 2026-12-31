@@ -1,0 +1,8 @@
+# web-digest query `marca_especifica` (1 hits in exemplo.md)
+
+---
+L473: Linha de acompanhamento número 471 rotina
+L474: Linha de acompanhamento número 472 rotina
+L475: Linha de acompanhamento número 473 marca_especifica
+L476: Linha de acompanhamento número 474 rotina
+L477: Linha de acompanhamento número 475 rotina

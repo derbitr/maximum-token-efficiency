@@ -1,0 +1,22 @@
+[
+  {
+    "entrada": "git diff --stat",
+    "proposta": "rtk git diff --stat"
+  },
+  {
+    "entrada": "git log --oneline -5",
+    "proposta": "rtk git log --oneline -5"
+  },
+  {
+    "entrada": "git status",
+    "proposta": "rtk git status"
+  },
+  {
+    "entrada": "ls",
+    "proposta": "rtk ls"
+  },
+  {
+    "entrada": "ls -la",
+    "proposta": "rtk ls -la"
+  }
+]

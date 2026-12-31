@@ -1,0 +1,414 @@
+[
+  {
+    "caso": "1",
+    "modo": "v2",
+    "chamadas": [
+      {
+        "pedido_sha256": "725d8f00d1387ab41b963fc74a8c65a85dff8ddea86c1169292071b3deecae22",
+        "resposta": "{\"consultar\":[\"pasta\",\"lote\",\"normas\",\"mudancas\"]}",
+        "entrada": 666,
+        "cache": 0,
+        "saida": 1268,
+        "total": 1934
+      },
+      {
+        "pedido_sha256": "4d2e0b4170120e1516c46e61bcb8eb328bf6e829f0baf5decba375c6df47c7dc",
+        "resposta": "{\"final\":{\"ausentes\":[\"modulo-061.txt\"],\"extras\":[\"modulo-089.txt\"],\"politica\":\"liberar\",\"linhas\":[23,266],\"estados\":[\"W\",\"T\",\"W\"],\"bytes\":29}}",
+        "entrada": 2630,
+        "cache": 640,
+        "saida": 526,
+        "total": 3156
+      }
+    ]
+  },
+  {
+    "caso": "1",
+    "modo": "sem",
+    "chamadas": [
+      {
+        "pedido_sha256": "4b0244013f4080c05fb0bb9b9246c1b051789ce13511b725b4cf72bc7443845a",
+        "resposta": "{\"consultar\":[\"pasta\",\"nomes\",\"conferir\",\"lote\",\"normas\",\"log\",\"mudancas\",\"relatorio\"]}",
+        "entrada": 445,
+        "cache": 0,
+        "saida": 659,
+        "total": 1104
+      },
+      {
+        "pedido_sha256": "e026042392645c2a06a6875deaec2689d4586901f90fa14c86bdf3a40438d01d",
+        "resposta": "{\"final\":{\"ausentes\":[\"modulo-061.txt\"],\"extras\":[\"modulo-089.txt\"],\"politica\":\"liberar\",\"linhas\":[23,266],\"estados\":[\"W\",\"T\",\"W\"],\"bytes\":29}}",
+        "entrada": 7549,
+        "cache": 384,
+        "saida": 513,
+        "total": 8062
+      }
+    ]
+  },
+  {
+    "caso": "1",
+    "modo": "v1",
+    "chamadas": [
+      {
+        "pedido_sha256": "5c19d14c94fb22177cdf3c7aecd752811cbef4ee81b746decb1b8c78cd171941",
+        "resposta": "{\"consultar\":[\"pasta\",\"lote\",\"normas\",\"mudancas\"]}",
+        "entrada": 925,
+        "cache": 0,
+        "saida": 529,
+        "total": 1454
+      },
+      {
+        "pedido_sha256": "038d42eee5992595a8cbd0fdf8017625b63964100586f7cad0cc88e7273726e5",
+        "resposta": "{\"final\":{\"ausentes\":[\"modulo-061.txt\"],\"extras\":[\"modulo-089.txt\"],\"politica\":\"liberar\",\"linhas\":[23,266],\"estados\":[\"W\",\"T\",\"W\"],\"bytes\":29}}",
+        "entrada": 2889,
+        "cache": 896,
+        "saida": 517,
+        "total": 3406
+      }
+    ]
+  },
+  {
+    "caso": "2",
+    "modo": "v2",
+    "chamadas": [
+      {
+        "pedido_sha256": "64742ae1c89b106f2ade7d38ac9e221fb52c74ab89307d4942cd94016c23a601",
+        "resposta": "{\"consultar\":[\"nomes\",\"relatorio\",\"lote\",\"normas\",\"log\"]}",
+        "entrada": 672,
+        "cache": 0,
+        "saida": 744,
+        "total": 1416
+      },
+      {
+        "pedido_sha256": "8cb7848bb916c6d59890bd329bc5156ee5e550e160056db09f3ae78dd669f77f",
+        "resposta": "{\"consultar\":[\"mudancas\"]}",
+        "entrada": 5238,
+        "cache": 640,
+        "saida": 1161,
+        "total": 6399
+      },
+      {
+        "pedido_sha256": "a83f2b81b26f0f9f3d54dc00c87c07807015a518bab5c1f36edeba87ce56cb84",
+        "resposta": "{\"final\":{\"ausentes\":[],\"extras\":[],\"politica\":\"bloquear\",\"linhas\":[30,257],\"estados\":[\"B\",\"C\",\"A\",\"C\"],\"ocorrencias\":5}}",
+        "entrada": 5343,
+        "cache": 5120,
+        "saida": 1321,
+        "total": 6664
+      }
+    ]
+  },
+  {
+    "caso": "2",
+    "modo": "v1",
+    "chamadas": [
+      {
+        "pedido_sha256": "894fd55f4323d46f0bcdb09db05f42333b49ef641a9d38f3f48da00d84563865",
+        "resposta": "{\"consultar\":[\"pasta\",\"nomes\",\"lote\",\"normas\",\"mudancas\",\"log\"]}",
+        "entrada": 931,
+        "cache": 0,
+        "saida": 645,
+        "total": 1576
+      },
+      {
+        "pedido_sha256": "e385be8353a8a0c46896f9b59d95cc14afde046b84c082aa0116532a346dad64",
+        "resposta": "{\"final\":{\"ausentes\":[],\"extras\":[],\"politica\":\"bloquear\",\"linhas\":[30,257],\"estados\":[\"B\",\"C\",\"A\",\"C\"],\"ocorrencias\":5}}",
+        "entrada": 3950,
+        "cache": 896,
+        "saida": 631,
+        "total": 4581
+      }
+    ]
+  },
+  {
+    "caso": "2",
+    "modo": "sem",
+    "chamadas": [
+      {
+        "pedido_sha256": "17e6dfdd4a9a9870e223b2fafce057c667a046d83415c6ae42b365661817ee04",
+        "resposta": "{\"consultar\":[\"pasta\",\"nomes\",\"relatorio\",\"lote\",\"normas\",\"log\",\"mudancas\"]}",
+        "entrada": 451,
+        "cache": 256,
+        "saida": 390,
+        "total": 841
+      },
+      {
+        "pedido_sha256": "4a201ecab8b4bd91e1a082775bedbf02f89a3f4ec49d9908a64cfdbc3066c1d4",
+        "resposta": "{\"final\":{\"ausentes\":[],\"extras\":[],\"politica\":\"bloquear\",\"linhas\":[30,257],\"estados\":[\"B\",\"C\",\"A\",\"C\"],\"ocorrencias\":5}}",
+        "entrada": 6816,
+        "cache": 384,
+        "saida": 572,
+        "total": 7388
+      }
+    ]
+  },
+  {
+    "caso": "3",
+    "modo": "sem",
+    "chamadas": [
+      {
+        "pedido_sha256": "34c8055a8cf4853f605b93cda7dce01cdb22bf83339e397139c1f37b73a9757f",
+        "resposta": "{\"consultar\":[\"pasta\",\"nomes\",\"conferir\",\"lote\",\"normas\",\"log\",\"mudancas\"]}",
+        "entrada": 467,
+        "cache": 0,
+        "saida": 562,
+        "total": 1029
+      },
+      {
+        "pedido_sha256": "38a47ee0c8b558795b9eb6d77f744a6ca0b76b31b4cbccdfb3d52e00dfbbfd07",
+        "resposta": "{\"final\":{\"ausentes\":[\"modulo-069.txt\"],\"extras\":[\"modulo-094.txt\"],\"politica\":\"bloquear\",\"linhas\":[37,248],\"estados\":[\"V\",\"U\",\"W\",\"V\"],\"bytes\":39,\"ocorrencias\":3}}",
+        "entrada": 4204,
+        "cache": 384,
+        "saida": 759,
+        "total": 4963
+      }
+    ]
+  },
+  {
+    "caso": "3",
+    "modo": "v2",
+    "chamadas": [
+      {
+        "pedido_sha256": "765fedce1f679e3d532f3dd646d859b784ae1ae1cfffc814f9df0f6a5e719396",
+        "resposta": "{\"consultar\":[\"pasta\",\"nomes\",\"lote\",\"normas\",\"log\"]}",
+        "entrada": 688,
+        "cache": 0,
+        "saida": 823,
+        "total": 1511
+      },
+      {
+        "pedido_sha256": "7216d67842ea43913a3c42b585bed9858424728795e4c459e8984898ff022cbb",
+        "resposta": "{\"final\":{\"ausentes\":[\"modulo-069.txt\"],\"extras\":[\"modulo-094.txt\"],\"politica\":\"bloquear\",\"linhas\":[37,248],\"estados\":[\"V\",\"U\",\"W\",\"V\"],\"bytes\":39,\"ocorrencias\":3}}",
+        "entrada": 3552,
+        "cache": 640,
+        "saida": 599,
+        "total": 4151
+      }
+    ]
+  },
+  {
+    "caso": "3",
+    "modo": "v1",
+    "chamadas": [
+      {
+        "pedido_sha256": "19c28b842d4ee72c00cc7b6644210875d02402b95677ed2cdb55d32b1b0b5f92",
+        "resposta": "{\"consultar\":[\"pasta\",\"lote\",\"normas\",\"mudancas\",\"log\"]}",
+        "entrada": 947,
+        "cache": 0,
+        "saida": 262,
+        "total": 1209
+      },
+      {
+        "pedido_sha256": "7581929d7a1df17383382dd016dca80210bfb5ce73283fe44f4cb24fae0a559b",
+        "resposta": "{\"final\":{\"ausentes\":[\"modulo-069.txt\"],\"extras\":[\"modulo-094.txt\"],\"politica\":\"bloquear\",\"linhas\":[37,248],\"estados\":[\"V\",\"U\",\"W\",\"V\"],\"bytes\":39,\"ocorrencias\":3}}",
+        "entrada": 3220,
+        "cache": 896,
+        "saida": 598,
+        "total": 3818
+      }
+    ]
+  },
+  {
+    "caso": "4",
+    "modo": "sem",
+    "chamadas": [
+      {
+        "pedido_sha256": "05cf48c230a0dfa80b1c6f432bfc2376aad600cb600fafd10e3b7f7b760f834c",
+        "resposta": "{\"consultar\":[\"pasta\",\"nomes\",\"lote\",\"normas\",\"log\",\"mudancas\"]}",
+        "entrada": 429,
+        "cache": 0,
+        "saida": 328,
+        "total": 757
+      },
+      {
+        "pedido_sha256": "6711a16d0bf3f49fc988cdc9ddb379546a4c66512037c34c188df87938884ca1",
+        "resposta": "{\"final\":{\"ausentes\":[],\"extras\":[],\"politica\":\"liberar\",\"linhas\":[44,239],\"estados\":[\"B\",\"E\",\"B\"]}}",
+        "entrada": 3404,
+        "cache": 384,
+        "saida": 540,
+        "total": 3944
+      }
+    ]
+  },
+  {
+    "caso": "4",
+    "modo": "v1",
+    "chamadas": [
+      {
+        "pedido_sha256": "7bfc4eebc11be79bca258a4720f7be4bbd086438e7d002cd2241d54d47575133",
+        "resposta": "{\"final\":{}}",
+        "entrada": 909,
+        "cache": 0,
+        "saida": 32,
+        "total": 941
+      }
+    ]
+  },
+  {
+    "caso": "4",
+    "modo": "v2",
+    "chamadas": [
+      {
+        "pedido_sha256": "ab88c10af9f33d6bb6b4bc096aa4918158ef7b42961a6d032b07c27c12b89c0f",
+        "resposta": "{\"consultar\":[\"nomes\",\"lote\",\"normas\",\"mudancas\"]}",
+        "entrada": 650,
+        "cache": 0,
+        "saida": 734,
+        "total": 1384
+      },
+      {
+        "pedido_sha256": "6510b27b2adad807b4a305feb905a209752806cb341eb2203afe4ff3a53e78f2",
+        "resposta": "{\"final\":{\"ausentes\":[],\"extras\":[],\"politica\":\"liberar\",\"linhas\":[44,239],\"estados\":[\"B\",\"E\",\"B\"]}}",
+        "entrada": 1591,
+        "cache": 640,
+        "saida": 495,
+        "total": 2086
+      }
+    ]
+  },
+  {
+    "caso": "5",
+    "modo": "v1",
+    "chamadas": [
+      {
+        "pedido_sha256": "34b7ff03b4e61345d6b4acff208e9f31e1fd16183385607f2e1020baa64a3873",
+        "resposta": "{\"consultar\":[\"pasta\",\"nomes\",\"lote\",\"normas\",\"log\",\"mudancas\"]}",
+        "entrada": 925,
+        "cache": 0,
+        "saida": 225,
+        "total": 1150
+      },
+      {
+        "pedido_sha256": "c4840e458525067cf442f517535171529521ee873dc7b8805b41091bd4a29b21",
+        "resposta": "{\"final\":{\"ausentes\":[\"modulo-059.txt\"],\"extras\":[\"modulo-084.txt\"],\"politica\":\"bloquear\",\"linhas\":[51,230],\"estados\":[\"V\",\"U\",\"W\",\"U\",\"V\"],\"bytes\":49}}",
+        "entrada": 3959,
+        "cache": 896,
+        "saida": 330,
+        "total": 4289
+      }
+    ]
+  },
+  {
+    "caso": "5",
+    "modo": "v2",
+    "chamadas": [
+      {
+        "pedido_sha256": "8a5107f68f2a1674e69002ae59337eace7673bbb6a03bc2f4b3d16f039991c79",
+        "resposta": "{\"consultar\":[\"pasta\",\"lote\",\"normas\",\"mudancas\"]}",
+        "entrada": 666,
+        "cache": 0,
+        "saida": 715,
+        "total": 1381
+      },
+      {
+        "pedido_sha256": "a753bb6186ead9207ef3c3ebb25ce99f3ea2d0c0aaf7ec9f2392b5df4c0cd810",
+        "resposta": "{\"final\":{\"ausentes\":[\"modulo-059.txt\"],\"extras\":[\"modulo-084.txt\"],\"politica\":\"bloquear\",\"linhas\":[51,230],\"estados\":[\"V\",\"U\",\"W\",\"U\",\"V\"],\"bytes\":49}}",
+        "entrada": 2657,
+        "cache": 640,
+        "saida": 297,
+        "total": 2954
+      }
+    ]
+  },
+  {
+    "caso": "5",
+    "modo": "sem",
+    "chamadas": [
+      {
+        "pedido_sha256": "2994457d10068a8549f932b897756f3cd7816f11528352cc5d86d8a62598dd40",
+        "resposta": "{\"consultar\":[\"pasta\",\"resumo\",\"complemento\",\"lote\",\"normas\",\"mudancas\",\"relatorio\"]}",
+        "entrada": 445,
+        "cache": 0,
+        "saida": 798,
+        "total": 1243
+      },
+      {
+        "pedido_sha256": "d7ee4a2216e9aa99e812120b0278afa3cce672460ca2db845c77e008097cbcbf",
+        "resposta": "{\"final\":{\"ausentes\":[\"modulo-059.txt\"],\"extras\":[\"modulo-084.txt\"],\"politica\":\"bloquear\",\"linhas\":[51,230],\"estados\":[\"V\",\"U\",\"W\",\"U\",\"V\"],\"bytes\":49}}",
+        "entrada": 6569,
+        "cache": 384,
+        "saida": 387,
+        "total": 6956
+      }
+    ]
+  },
+  {
+    "caso": "6",
+    "modo": "v1",
+    "chamadas": [
+      {
+        "pedido_sha256": "a6fd3cf4867081d170cc2be42275ff4336d784f24fa7f47081d61f8b1f0cbc39",
+        "resposta": "{\"consultar\":[\"nomes\",\"lote\",\"mudancas\"]}",
+        "entrada": 931,
+        "cache": 0,
+        "saida": 446,
+        "total": 1377
+      },
+      {
+        "pedido_sha256": "dac82eaa1ab12cc47d35141f7dec0c5af0e1a08d208a8293a6cfd3f597002f24",
+        "resposta": "{\"consultar\":[\"normas\"]}",
+        "entrada": 1790,
+        "cache": 896,
+        "saida": 368,
+        "total": 2158
+      },
+      {
+        "pedido_sha256": "5b351143a5eb3ae7dfe5d2fd1f05986b1b8425c68d77204aeb00635c5baa9da3",
+        "resposta": "{\"consultar\":[\"pasta\"]}",
+        "entrada": 1894,
+        "cache": 1664,
+        "saida": 501,
+        "total": 2395
+      },
+      {
+        "pedido_sha256": "c6d286ffebb89fa721027bd918f6b3998679da29f7c6469d173e65d4aac82475",
+        "resposta": "{\"final\":{\"ausentes\":[],\"extras\":[],\"politica\":\"liberar\",\"linhas\":[58,221],\"estados\":[\"A\",\"C\",\"B\",\"A\"],\"ocorrencias\":2}}",
+        "entrada": 3622,
+        "cache": 1792,
+        "saida": 754,
+        "total": 4376
+      }
+    ]
+  },
+  {
+    "caso": "6",
+    "modo": "sem",
+    "chamadas": [
+      {
+        "pedido_sha256": "86b35f733a0a15ec27986696f6a1fbbffbac2c4655fdbbb83d254817bfa41b0c",
+        "resposta": "{\"consultar\":[\"pasta\",\"relatorio\",\"lote\",\"normas\",\"mudancas\"]}",
+        "entrada": 451,
+        "cache": 0,
+        "saida": 331,
+        "total": 782
+      },
+      {
+        "pedido_sha256": "733f3519abf5429d2d484f54f8a51f2e6fee6f19f604858b1fb9941160222bc3",
+        "resposta": "{\"final\":{\"ausentes\":[],\"extras\":[],\"politica\":\"liberar\",\"linhas\":[58,221],\"estados\":[\"A\",\"C\",\"B\",\"A\"],\"ocorrencias\":2}}",
+        "entrada": 5768,
+        "cache": 384,
+        "saida": 574,
+        "total": 6342
+      }
+    ]
+  },
+  {
+    "caso": "6",
+    "modo": "v2",
+    "chamadas": [
+      {
+        "pedido_sha256": "50157176a1c23c9d8c7b7b1cbefde2cb2e1af9657ca3415f80945537e3db0bf4",
+        "resposta": "{\"consultar\":[\"nomes\",\"lote\",\"normas\",\"log\"]}",
+        "entrada": 672,
+        "cache": 0,
+        "saida": 433,
+        "total": 1105
+      },
+      {
+        "pedido_sha256": "a7ca09e2b8da1bc1ce1f8a2a05a8eedd807b040b468a5ae7bec6208eada9addf",
+        "resposta": "{\"final\":{\"ausentes\":[],\"extras\":[],\"politica\":\"liberar\",\"linhas\":[58,221],\"estados\":[\"A\",\"C\",\"B\",\"A\"],\"ocorrencias\":5}}",
+        "entrada": 1825,
+        "cache": 640,
+        "saida": 830,
+        "total": 2655
+      }
+    ]
+  }
+]

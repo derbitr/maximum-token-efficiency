@@ -1,0 +1,11 @@
+{
+  "python": "3.10.12",
+  "linhas": 100000,
+  "bytes_arquivo": 4388897,
+  "saida_igual": true,
+  "linhas_de_saida": 10,
+  "pico_python_bytes": {
+    "leitura_inteira": 14389325,
+    "linha_a_linha": 26610
+  }
+}

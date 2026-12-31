@@ -1,0 +1,112 @@
+{
+  "1": {
+    "ausentes": [
+      "pacote-067.txt"
+    ],
+    "extras": [
+      "pacote-095.txt"
+    ],
+    "politica": "bloquear",
+    "linhas": [
+      22,
+      280
+    ],
+    "estados": [
+      "X",
+      "Y",
+      "X",
+      "Z"
+    ]
+  },
+  "2": {
+    "ausentes": [],
+    "extras": [],
+    "politica": "liberar",
+    "linhas": [
+      31,
+      273
+    ],
+    "estados": [
+      "M",
+      "L",
+      "M",
+      "K"
+    ],
+    "bytes": 18
+  },
+  "3": {
+    "ausentes": [
+      "pacote-058.txt"
+    ],
+    "extras": [
+      "pacote-099.txt"
+    ],
+    "politica": "liberar",
+    "linhas": [
+      40,
+      266
+    ],
+    "estados": [
+      "P",
+      "Q",
+      "P",
+      "R"
+    ],
+    "ocorrencias": 12
+  },
+  "4": {
+    "ausentes": [],
+    "extras": [],
+    "politica": "bloquear",
+    "linhas": [
+      49,
+      259
+    ],
+    "estados": [
+      "K",
+      "J",
+      "K",
+      "J"
+    ],
+    "ocorrencias": 7
+  },
+  "5": {
+    "ausentes": [
+      "pacote-055.txt"
+    ],
+    "extras": [
+      "pacote-081.txt"
+    ],
+    "politica": "liberar",
+    "linhas": [
+      58,
+      252
+    ],
+    "estados": [
+      "R",
+      "S",
+      "R",
+      "S",
+      "T"
+    ],
+    "bytes": 27
+  },
+  "6": {
+    "ausentes": [],
+    "extras": [],
+    "politica": "bloquear",
+    "linhas": [
+      67,
+      245
+    ],
+    "estados": [
+      "M",
+      "N",
+      "M",
+      "N",
+      "O"
+    ],
+    "bytes": 30,
+    "ocorrencias": 6
+  }
+}

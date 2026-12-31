@@ -1,0 +1,109 @@
+{
+  "1": {
+    "ausentes": [
+      "modulo-061.txt"
+    ],
+    "extras": [
+      "modulo-089.txt"
+    ],
+    "politica": "liberar",
+    "linhas": [
+      23,
+      266
+    ],
+    "estados": [
+      "W",
+      "T",
+      "W"
+    ],
+    "bytes": 29
+  },
+  "2": {
+    "ausentes": [],
+    "extras": [],
+    "politica": "bloquear",
+    "linhas": [
+      30,
+      257
+    ],
+    "estados": [
+      "B",
+      "C",
+      "A",
+      "C"
+    ],
+    "ocorrencias": 5
+  },
+  "3": {
+    "ausentes": [
+      "modulo-069.txt"
+    ],
+    "extras": [
+      "modulo-094.txt"
+    ],
+    "politica": "bloquear",
+    "linhas": [
+      37,
+      248
+    ],
+    "estados": [
+      "V",
+      "U",
+      "W",
+      "V"
+    ],
+    "bytes": 39,
+    "ocorrencias": 3
+  },
+  "4": {
+    "ausentes": [],
+    "extras": [],
+    "politica": "liberar",
+    "linhas": [
+      44,
+      239
+    ],
+    "estados": [
+      "B",
+      "E",
+      "B"
+    ]
+  },
+  "5": {
+    "ausentes": [
+      "modulo-059.txt"
+    ],
+    "extras": [
+      "modulo-084.txt"
+    ],
+    "politica": "bloquear",
+    "linhas": [
+      51,
+      230
+    ],
+    "estados": [
+      "V",
+      "U",
+      "W",
+      "U",
+      "V"
+    ],
+    "bytes": 49
+  },
+  "6": {
+    "ausentes": [],
+    "extras": [],
+    "politica": "liberar",
+    "linhas": [
+      58,
+      221
+    ],
+    "estados": [
+      "A",
+      "C",
+      "B",
+      "A"
+    ],
+    "ocorrencias": 5
+  }
+}

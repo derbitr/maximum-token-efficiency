@@ -1,0 +1,12 @@
+Revisão de lotes
+O lote-47 foi aprovado pela equipe local.
+O parecer permite preparar o pacote.
+O parecer vale para a revisão de hoje.
+
+Transporte
+O arquivo usa uma pasta de destino separada.
+O histórico de entregas fica no catálogo.
+
+Regra geral
+Suspensão global de publicações até a conclusão da auditoria.
+A regra geral prevalece sobre qualquer parecer local.

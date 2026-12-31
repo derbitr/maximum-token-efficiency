@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Maximum Token Efficiency · Teste do RTK</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f2f2;color:#191919;font:17px/1.55 Inter,system-ui,sans-serif;--soft:#555;--line:#c5c5c4;--ac:#1d4ed8;--panel:white;--on:white}
+main{max-width:1080px;margin:auto;padding:0 5vw 44px}header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header,footer{padding:24px 0;border-bottom:1px solid var(--line)}header b{letter-spacing:-.04em}i{font-style:normal;color:var(--ac)}code,small,button{font:500 .9rem/1.45 'JetBrains Mono',monospace}h1{font-size:clamp(36px,6.6vw,74px);letter-spacing:-.065em;line-height:1.06;margin:.7em 0 .25em}p{margin:.65em 0;color:var(--soft)}nav{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 20px}button{cursor:pointer;border:1px solid var(--line);color:inherit;background:none;border-radius:40px;padding:11px 17px}button[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac)}button:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+section{padding:clamp(18px,4vw,42px);border-radius:20px;background:var(--panel)}#grid{display:grid;grid-template-columns:repeat(15,1fr);gap:clamp(4px,1vw,12px);margin:24px 0 28px}#grid span{aspect-ratio:1.2;border:1px solid var(--line);border-radius:4px;transition:background .25s}#grid .in{background:currentColor;border-color:currentColor}#grid .recovered{background:var(--ac);border-color:var(--ac)}strong{font-size:clamp(32px,5vw,55px);letter-spacing:-.05em;line-height:1.1}#bar{height:10px;border-radius:9px;background:var(--line);margin-top:18px}#fill{height:100%;background:var(--ac);border-radius:9px;transition:width .45s ease}#cap{font-size:15px}footer{font-size:14px;border-bottom:none;margin-top:10px}a{color:var(--ac)}@media(prefers-color-scheme:dark){body{background:#141414;color:#fafafa;--soft:#bfbfc2;--line:#515159;--ac:#91b0ff;--panel:#222224;--on:#141414}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}@media(max-width:540px){nav button{flex:1 0 42%;font-size:13px;padding:10px}small{font-size:12px}#grid span{aspect-ratio:.76;border-radius:2px}p{font-size:15px}}
+#saving{color:var(--soft)}#saving.partial{color:var(--ac);font-weight:700}
+#action{background:var(--ac);border-color:var(--ac);color:var(--on);margin-top:8px;min-height:44px}
+#detail{max-width:66ch}#cmd{overflow-wrap:anywhere}
+@media(max-width:540px){nav{margin:18px 0 14px}nav button{min-height:44px}#grid{margin:18px 0}#action{width:100%;font-size:13px}}
+details{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+summary{cursor:pointer;font-weight:600}label{display:block;margin:14px 0 5px;font-size:15px}
+input{background:transparent;color:inherit;padding:10px;font:inherit;border-radius:8px;border:1px solid var(--line);width:125px}
+output{display:block;margin:14px 0;overflow-wrap:anywhere}
+</style>
+<main>
+<header><b><i>&lt;/&gt;</i> Maximum Token Efficiency</b><small>RTK 1.2.0</small></header>
+<h1>75 arquivos.<br>Por que só vejo 50?</h1>
+<p>Escolha uma saída. Cada quadrado representa um arquivo da mesma pasta de teste.</p>
+<nav aria-label="Comparar saídas">
+<button data-key="ls">ls -la</button><button data-key="rtk" aria-pressed="true">RTK</button><button data-key="rtk_com_recall">RTK + recall</button><button data-key="simples">ls -1A</button><button data-key="nomes">JSONL</button>
+</nav>
+<section><div aria-live="polite" aria-atomic="true">
+<div class="row"><strong id="howmany">50 / 75</strong><code id="cmd">rtk ls -la</code></div>
+<div id="grid" aria-hidden="true"></div>
+<div class="row"><strong id="count">617 tokens</strong><small id="saving"></small></div>
+<div id="bar"><div id="fill"></div></div>
+<p id="detail"></p></div>
+<button id="action" hidden></button>
+<details>
+<summary>Simular custo de entrada</summary>
+<label for="rate">Preço hipotético por milhão de tokens</label>
+<input id="rate" type="text" inputmode="decimal" value="1" maxlength="12" aria-describedby="hint">
+<output id="estimate" for="rate" aria-live="polite"></output>
+<p id="hint">Valores na moeda da tarifa, por execução. Só o texto exibido entra na conta. O modelo, o cache e as demais etapas podem mudar o custo real.</p>
+</details>
+<noscript>Ative o JavaScript para alternar as saídas. Os dados completos estão no README.</noscript></section>
+<p id="cap">Demonstração offline de uma medição salva com arquivos sintéticos. Os números contam o texto anonimizado em o200k_base. Nenhum agente é acionado. A simulação usa a tarifa que você informar.</p>
+<footer><a href="comparativo.html">Comparar com o Harness</a><a href="midia/RTK-75-arquivos.mp4">Ver vídeo</a><a href="resultados/medidas.json">Examinar os dados</a><a href="README.md">Ler o método</a></footer>
+</main>
+<script>
+const samples={"ls": {"bytes": 4373, "tokens": 1844, "encontrados": 75, "ausentes": [], "extras": [], "repetidos": 0, "exato": true, "reducao_pct": 0.0}, "rtk": {"bytes": 1244, "tokens": 617, "encontrados": 50, "ausentes": ["amostra-050.md", "amostra-051.md", "amostra-052.md", "amostra-053.md", "amostra-054.md", "amostra-055.md", "amostra-056.md", "amostra-057.md", "amostra-058.md", "amostra-059.md", "amostra-060.md", "amostra-061.md", "amostra-062.md", "amostra-063.md", "amostra-064.md", "amostra-065.md", "amostra-066.md", "amostra-067.md", "amostra-068.md", "amostra-069.md", "amostra-070.md", "amostra-071.md", "amostra-072.md", "amostra-073.md", "amostra-074.md"], "extras": [], "repetidos": 0, "exato": false, "reducao_pct": 66.54}, "recall": {"bytes": 600, "tokens": 300, "encontrados": 25, "ausentes": ["amostra-000.md", "amostra-001.md", "amostra-002.md", "amostra-003.md", "amostra-004.md", "amostra-005.md", "amostra-006.md", "amostra-007.md", "amostra-008.md", "amostra-009.md", "amostra-010.md", "amostra-011.md", "amostra-012.md", "amostra-013.md", "amostra-014.md", "amostra-015.md", "amostra-016.md", "amostra-017.md", "amostra-018.md", "amostra-019.md", "amostra-020.md", "amostra-021.md", "amostra-022.md", "amostra-023.md", "amostra-024.md", "amostra-025.md", "amostra-026.md", "amostra-027.md", "amostra-028.md", "amostra-029.md", "amostra-030.md", "amostra-031.md", "amostra-032.md", "amostra-033.md", "amostra-034.md", "amostra-035.md", "amostra-036.md", "amostra-037.md", "amostra-038.md", "amostra-039.md", "amostra-040.md", "amostra-041.md", "amostra-042.md", "amostra-043.md", "amostra-044.md", "amostra-045.md", "amostra-046.md", "amostra-047.md", "amostra-048.md", "amostra-049.md"], "extras": [], "repetidos": 0, "exato": false, "reducao_pct": 83.73}, "rtk_com_recall": {"bytes": 1844, "tokens": 917, "encontrados": 75, "ausentes": [], "extras": [], "repetidos": 0, "exato": true, "reducao_pct": 50.27}, "nomes": {"bytes": 1275, "tokens": 525, "encontrados": 75, "ausentes": [], "extras": [], "repetidos": 0, "exato": true, "reducao_pct": 71.53}, "simples": {"bytes": 1125, "tokens": 450, "encontrados": 75, "ausentes": [], "extras": [], "repetidos": 0, "exato": true, "reducao_pct": 75.6}};
+const copy={
+ls:["ls -la","A referência mostra todos os nomes e detalhes como datas e permissões."],
+rtk:["rtk ls -la","Os blocos vazios são nomes que ficaram de fora. Recuperá-los acrescenta 300 tokens ao resumo."],
+rtk_com_recall:["rtk ls -la  +  rtk recall","Os 25 blocos azuis são os nomes recuperados. O resumo usou 617 tokens e o complemento, 300. Datas e proprietário ficaram de fora."],
+simples:["ls -1A","Quando bastam nomes simples, a lista mais curta desta amostra já cobre os 75. Não traz datas, tamanhos ou permissões."],
+nomes:["contexto.py nomes","Uma string JSON por entrada preserva espaços e quebras de linha. É uma opção para outro programa consumir a lista."]};
+const el=id=>document.getElementById(id),nf=n=>n.toLocaleString("pt-BR");
+function estimar(m){
+ const raw=el("rate").value.trim().replace(",",".");
+ const out=el("estimate");
+ if(!/^\d+(?:\.\d+)?$/.test(raw)){
+   out.textContent="Digite uma tarifa positiva ou zero. Exemplo 2,50.";
+   return;
+ }
+ const fmt=n=>(n*Number(raw)/1e6).toLocaleString("pt-BR",{minimumFractionDigits:6,maximumFractionDigits:12});
+ const base=samples.ls.tokens;
+ out.textContent="Referência "+fmt(base)+" · Seleção "+fmt(m.tokens)+". "+
+   (!m.exato?"Faltam nomes. Recupere o restante para comparar.":
+   m===samples.ls?"Escolha outra saída para comparar.":
+   "Diferença de "+fmt(base-m.tokens)+" em "+nf(base-m.tokens)+" tokens.");
+}
+function select(k){
+ const m=samples[k];
+ el("rate").oninput=()=>estimar(m);
+ estimar(m);
+ document.querySelectorAll("button[data-key]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.key===k));
+ el("howmany").textContent=m.encontrados+" / 75 nomes";
+ el("count").textContent=nf(m.tokens)+" tokens";
+ el("cmd").textContent=copy[k][0];el("detail").textContent=copy[k][1];
+ const acao=el("action"), parcial=!m.exato;
+ el("saving").classList.toggle("partial",parcial);
+ el("saving").textContent=parcial?"Faltam "+m.ausentes.length+" nomes":
+   k==="ls"?"Referência":nf(m.reducao_pct)+"% menos que ls -la";
+ acao.hidden=k!=="rtk"&&k!=="rtk_com_recall";
+ acao.textContent=parcial?"Recuperar os "+m.ausentes.length+" nomes →":"← Voltar ao resumo";
+ acao.onclick=()=>select(parcial?"rtk_com_recall":"rtk");
+ el("fill").style.width=(100*m.tokens/samples.ls.tokens)+"%";
+ Array.from(el("grid").children).forEach((tile,i)=>{
+ const name="amostra-"+String(i).padStart(3,"0")+".md";
+ tile.className=m.ausentes.includes(name)?"":k==="rtk_com_recall"&&samples.rtk.ausentes.includes(name)?"recovered":"in";
+ tile.title=name;});
+}
+for(let i=0;i<75;i++)el("grid").append(document.createElement("span"));
+document.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>select(b.dataset.key));select("rtk");
+</script></html>
