@@ -14,7 +14,7 @@ O Harness coordena o trabalho do agente. Quando o agente pede um comando, a ferr
 
 Aqui, **Harness puro** significa a ferramenta Bash do DeepSeek Harness sem os scripts deste projeto. Ela pode executar tanto uma leitura integral quanto comandos específicos. O teste fornece os comandos de cada rota para comparar resultados sob as mesmas condições. Nenhum modelo escolheu comandos durante a medição. A leitura integral é uma referência explícita, não um comportamento padrão atribuído ao Harness.
 
-A integração combina três mecanismos. O [RTK original](https://github.com/rtk-ai/rtk) faz a triagem e permite recuperar linhas. O código local confere os nomes, seleciona trechos e filtra mudanças de estado. A skill [Eficiência de tokens](../skills/eficiencia-de-tokens/SKILL.md) orienta a escolha, a retomada e a parada. O binário externo continua separado. A integração pode inclusive dispensá-lo se a pergunta pedir só nomes.
+A integração combina três mecanismos. O [RTK original](https://github.com/rtk-ai/rtk) faz a triagem e permite recuperar linhas. O código local confere os nomes, seleciona trechos e filtra mudanças de estado. A skill [Eficiência de tokens](../experimento/autonomia/v1.md) orienta a escolha, a retomada e a parada. O binário externo continua separado. A integração pode inclusive dispensá-lo se a pergunta pedir só nomes.
 
 ## Três decisões, três causas de economia
 
@@ -31,7 +31,7 @@ O texto de retorno caiu **89,25%**. A maior diferença veio da leitura do docume
 
 O primeiro retorno do RTK contém 50 nomes e custa 617 tokens. A recuperação acrescenta 25 nomes por 300 tokens. O script `conferir` faz as duas leituras internamente e compara o resultado com o diretório. Para este ensaio, a ferramenta Bash entrega um único texto com o resumo e o complemento. O gerador ainda compara os nomes com uma lista independente de 75 itens conhecidos.
 
-Se precisar apenas dos nomes simples, `ls -1A` produziu 450 tokens. Para nomes com quebras de linha, prefira `contexto.py nomes`, que retorna uma string JSON por entrada. Se a auditoria exigir dono, permissões ou horários, preserve esses campos. A comparação de nomes não certifica equivalência de metadados.
+Se precisar apenas dos nomes simples, `ls -1A` produziu 450 tokens. Para nomes com quebras de linha, prefira `ferramentas/contexto.py nomes`, que retorna uma string JSON por entrada. Se a auditoria exigir dono, permissões ou horários, preserve esses campos. A comparação de nomes não certifica equivalência de metadados.
 
 O vídeo usa a medição anterior de 1.844 tokens em `ls -la`. A captura deste ensaio produziu 1.842. O texto da listagem inclui campos variáveis. As duas capturas ficam separadas em [medidas.json](../resultados/medidas.json) e [comparacao.json](../resultados/comparacao.json).
 
@@ -42,8 +42,8 @@ No relatório de 900 linhas, o identificador `lote-47` aparece nas duas decisõe
 Agora experimente um caso mais difícil. No [segundo documento](../exemplos/politica.txt), a suspensão vale para todos os lotes e não repete o identificador. Na raiz do pacote, compare os comandos.
 
 ```bash
-python3 contexto.py trechos exemplos/politica.txt lote-47
-python3 contexto.py trechos exemplos/politica.txt lote-47 --tambem "suspensão global"
+python3 ferramentas/contexto.py trechos exemplos/politica.txt lote-47
+python3 ferramentas/contexto.py trechos exemplos/politica.txt lote-47 --tambem "suspensão global"
 ```
 
 A primeira consulta encontra a aprovação e termina na linha 4. A segunda inclui a suspensão da linha 11. A opção `--tambem` pode ser repetida. Ela exige todos os termos, une janelas sobrepostas e interrompe a consulta se faltar um termo. Funciona na busca literal local. Se você desconhece as exceções possíveis, leia a seção de restrições ou a fonte inteira. Um recorte não prova a inexistência de outra regra.
@@ -61,7 +61,7 @@ O filtro `eventos` compara cada objeto com o último estado do mesmo `id`. O mod
 | Três leituras integrais | 10.607 | Referência completa |
 | Trocar apenas a listagem pelo resumo RTK | 9.382 | Reprovada, faltam 25 nomes |
 | Recuperar diretamente com `rtk recall` | 9.682 | Completa, 75 nomes |
-| Conferir com `contexto.py conferir` | 9.682 | Mesma saída, agora verificada contra a pasta |
+| Conferir com `ferramentas/contexto.py conferir` | 9.682 | Mesma saída, agora verificada contra a pasta |
 | Selecionar as duas janelas da política | 2.580 | Completa |
 | Preservar apenas mudanças por identificador | 1.176 | Completa |
 | Compactar a formatação do JSON | 1.140 | Completa |
@@ -86,7 +86,7 @@ A comparação com o controle nativo muda a conclusão. Com os comandos já ajus
 
 ## Qual é o custo da orientação?
 
-Uma skill é um conjunto de instruções que o agente pode ler. A nova [Eficiência de tokens](../skills/eficiencia-de-tokens/SKILL.md) reúne as decisões dos três guias anteriores em 396 tokens. As versões históricas abaixo estão arquivadas para recontagem. Apenas a pasta `skills/eficiencia-de-tokens` é distribuída como skill ativa.
+Uma skill é um conjunto de instruções que o agente pode ler. A [V1 usada neste ensaio](../experimento/autonomia/v1.md) reúne as decisões dos três guias anteriores em 396 tokens. As versões históricas abaixo estão arquivadas para recontagem. A [skill para instalação](../skills/eficiencia-de-tokens/SKILL.md) é a V2 revisada. A tabela e o painel preservam a V1 que foi medida na época.
 
 | Cenário | Retorno | Comandos | Instruções simuladas | Total |
 |---|---:|---:|---:|---:|
@@ -110,7 +110,7 @@ Se as três forem lidas integralmente uma vez, entram **1.182 tokens** na conta.
 
 O ponto de equilíbrio muda com a referência. Contra a rota com `uniq`, comandos e retornos somam 1.356 tokens por tarefa, contra 1.175 na integração antes das skills. A diferença é de 181 por tarefa. Seriam necessárias **sete tarefas iguais** para compensar uma leitura única de 1.182 tokens, supondo reaproveitamento sem novo custo. Se as instruções forem reenviadas a cada tarefa, essa conta deixa de valer. Contra a rota de 710 tokens, repetir a rota com RTK não paga o custo adicional nessa amostra.
 
-No [painel](../comparativo.html), clique em **Comparar em 3 tarefas**. Comandos e retornos do controle com `uniq` somam 4.068. A integração com uma leitura da skill única soma 3.921, pois `3 × 1.175 + 396 = 3.921`. Volte a duas tarefas e os 34 tokens adicionais mostram o limite. Se a orientação for enviada a cada tarefa, o custo de 396 supera a diferença de 181 em cada uma.
+No [painel](../paineis/comparativo.html), clique em **Comparar em 3 tarefas**. Comandos e retornos do controle com `uniq` somam 4.068. A integração com uma leitura da skill única soma 3.921, pois `3 × 1.175 + 396 = 3.921`. Volte a duas tarefas e os 34 tokens adicionais mostram o limite. Se a orientação for enviada a cada tarefa, o custo de 396 supera a diferença de 181 em cada uma.
 
 Para reproduzir o cálculo antigo, selecione **Três guias anteriores** e ajuste para sete tarefas. O controle com `uniq` usa 9.492 tokens. A integração usa 9.407 se as instruções forem carregadas uma única vez e 16.499 se as três forem lidas a cada tarefa. Volte a seis tarefas para ver o ganho desaparecer. O simulador de repetições sempre soma os comandos. As caixas de seleção controlam apenas a comparação de uma tarefa.
 
@@ -125,7 +125,7 @@ python3 -B -S -m laboratorio.comparar
 python3 -B -S -m unittest tests.test_comparar -v
 ```
 
-A primeira lê os [retornos normalizados](../resultados/retornos.json), confere a evidência das rotas e mostra as contagens salvas. A segunda exercita as falhas. Com `tiktoken==0.12.0` e o vocabulário `o200k_base` disponível, `python3 -m laboratorio.comparar --recontar` recalcula os tokens, inclusive os da skill atual e dos três guias históricos.
+A primeira lê os [retornos normalizados](../resultados/retornos.json), confere a evidência das rotas e mostra as contagens salvas. A segunda exercita as falhas. Com `tiktoken==0.12.0` e o vocabulário `o200k_base` disponível, `python3 -m laboratorio.comparar --recontar` recalcula os tokens, inclusive os da V1 histórica e dos três guias históricos.
 
 ### O que faz uma coleta ser recusada
 
@@ -135,7 +135,7 @@ A primeira lê os [retornos normalizados](../resultados/retornos.json), confere 
 - A contraprova inverte a ordem dos campos nos 120 eventos. Reapresentar o fluxo original como se fosse invertido é um erro, mesmo que as transições sejam iguais.
 - Os custos devem ser inteiros positivos. A mesma leitura usada em duas rotas precisa ter a mesma contagem. Para recalcular os valores a partir do texto, use `--recontar`.
 
-Esses critérios pertencem à amostra deste repositório. Uma versão do RTK que mude o formato ou o ponto de corte pode exigir uma nova linha de base. Na rota de uso comum, `contexto.py conferir` usa JSONL se os avisos de corte divergirem do número de linhas recuperadas.
+Esses critérios pertencem à amostra deste repositório. Uma versão do RTK que mude o formato ou o ponto de corte pode exigir uma nova linha de base. Na rota de uso comum, `ferramentas/contexto.py conferir` usa JSONL se os avisos de corte divergirem do número de linhas recuperadas.
 
 ### Repetir a coleta com o Harness instalado
 
@@ -145,7 +145,7 @@ Ambiente utilizado em Linux com DSH `0.2.2-rc.1` instalado pelo pacote npm `@dee
 python3 -m laboratorio.comparar --coletar > nova-coleta.json
 ```
 
-O [gerador](../laboratorio/comparar.py) cria uma pasta temporária, gera as entradas e copia os dois scripts de leitura. O executor instancia `dsh-tool-bash`, `dsh-bash-local` e `dsh-subprocess-local` com comandos fixos, sem sessão, credenciais de modelo ou instalação de hooks. Cada chamada produz um texto renderizado pela ferramenta. Os comandos repetidos entre rotas são medidos uma vez e reutilizados na comparação. O teste interrompe a coleta diante de saída truncada, erro de execução ou evidência inesperada.
+O [gerador](../laboratorio/comparar.py) cria uma pasta temporária, gera as entradas e copia os dois scripts de leitura de `ferramentas/` para a raiz temporária. Por isso, os comandos gravados no ensaio usam `contexto.py` sem o prefixo da pasta. O executor instancia `dsh-tool-bash`, `dsh-bash-local` e `dsh-subprocess-local` com comandos fixos, sem sessão, credenciais de modelo ou instalação de hooks. Cada chamada produz um texto renderizado pela ferramenta. Os comandos repetidos entre rotas são medidos uma vez e reutilizados na comparação. O teste interrompe a coleta diante de saída truncada, erro de execução ou evidência inesperada.
 
 O dono, o grupo e a referência de recuperação recebem marcadores antes da contagem. A coleta usa `LC_ALL=C`. Datas, horários e metadados da listagem permanecem no texto e podem variar entre execuções. Para conferir os números originais, use `--recontar` sobre o registro salvo. Cada retorno é contado separadamente. Os comandos internos do script de conferência rodam localmente. O modelo só receberia o texto final daquela chamada.
 

@@ -56,3 +56,34 @@ class Documentacao(unittest.TestCase):
                 titulos = re.findall(r"^#+ (.+)$", alvo.read_text(encoding="utf-8"), re.M)
                 self.assertIn(ancora, [re.sub(r"[^\w -]", "", t.lower()).replace(" ", "-")
                                       for t in titulos], doc)
+
+
+    def test_skill_distribuida_confere_com_rodada_b(self):
+        protocolo, _, _, candidata = arquivos("confirmacao")
+        instalada = ler("skills/eficiencia-de-tokens/SKILL.md")
+        self.assertEqual(instalada, candidata)
+        self.assertTrue(instalada.startswith("---\nname: eficiencia-de-tokens\n"))
+        from hashlib import sha256
+        for nome, conteudo in [("v2", instalada), ("v1", ler("experimento/autonomia/v1.md"))]:
+            self.assertEqual(sha256(conteudo.encode()).hexdigest(), protocolo["hashes"][nome])
+
+    def test_compatibilidade_antes_de_instalar(self):
+        guia = ler("README.md")
+        inicio = guia.index("## Antes de instalar")
+        prompt = guia.index("```text", inicio)
+        instalar = guia.index("](docs/uso.md)")
+        self.assertLess(guia.index("[!WARNING]"), prompt)
+        self.assertLess(prompt, instalar)
+        self.assertLess(instalar, guia.index("| Rodada B"))
+        pedido = guia[prompt:guia.index("```", prompt + 3)].casefold()
+        for termo in ("modo de leitura", "destrutivo", "semelhante", "implementável",
+                      "risco", "semelhança", "viabilidade", "0 a 10", "minha aprovação"):
+            self.assertIn(termo, pedido)
+
+    def test_paineis_e_requisitos_no_lugar_indicado(self):
+        self.assertTrue((BASE / "laboratorio/requirements.txt").is_file())
+        self.assertEqual({p.name for p in (BASE / "paineis").glob("*.html")},
+                         {"agentes.html", "comparativo.html", "demo.html"})
+        for p in (BASE / "paineis").glob("*.html"):
+            self.assertIn("paineis/" + p.name, ler("docs/uso.md"))
+        self.assertIn("-m laboratorio.verificar", ler(".github/workflows/testes.yml"))

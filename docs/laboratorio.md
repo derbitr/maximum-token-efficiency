@@ -32,14 +32,14 @@ A integração cria um repositório temporário e compara os cinco comandos orig
 Com Python 3.10 ou superior, abra o terminal na raiz do projeto. Estas três ações usam só a biblioteca padrão, sem conta, chave ou cliente de IA.
 
 ```bash
-python3 contexto.py demo
-python3 contexto.py nomes resultados
-python3 adaptador.py ls -la
+python3 ferramentas/contexto.py demo
+python3 ferramentas/contexto.py nomes resultados
+python3 ferramentas/adaptador.py ls -la
 ```
 
 No Windows use `py -3` no lugar de `python3` se necessário. A auditoria offline dispensa `ls`. Para novas medições com `laboratorio/medir.py` ou `tests/integracao.py`, use Linux com GNU ls. No Windows, a opção é um ambiente Linux no WSL com os executáveis instalados dentro dele. O alias `ls` do PowerShell não fornece o executável GNU. A demonstração HTML é a opção mais simples em outros ambientes.
 
-Qualquer programa que troque JSON pelo terminal pode chamar `python3 adaptador.py` e enviar uma única solicitação pelo stdin.
+Qualquer programa que troque JSON pelo terminal pode chamar `python3 ferramentas/adaptador.py` e enviar uma única solicitação pelo stdin.
 
 ```json
 {"argv":["ls","-la"]}
@@ -61,7 +61,7 @@ Ambiente de referência Linux, Python 3.10, GNU ls, RTK 1.2.0 no PATH e [tiktoke
 rtk --version
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r laboratorio/requirements.txt
 python -m unittest -v
 python -m laboratorio.medir --saida medicao-local
 python -m laboratorio.cobertura
@@ -78,11 +78,11 @@ O teste compara nomes sintéticos com um conjunto conhecido e registra os ausent
 ## Escolher a rota
 
 ```bash
-python3 contexto.py triagem resultados
-python3 contexto.py conferir resultados
-python3 contexto.py nomes resultados
-python3 contexto.py trechos README.md "metadados"
-python3 contexto.py eventos < exemplos/estados.jsonl
+python3 ferramentas/contexto.py triagem resultados
+python3 ferramentas/contexto.py conferir resultados
+python3 ferramentas/contexto.py nomes resultados
+python3 ferramentas/contexto.py trechos README.md "metadados"
+python3 ferramentas/contexto.py eventos < exemplos/estados.jsonl
 ```
 
 - **Triagem** usa o RTK. A saída pode ser parcial.
@@ -95,7 +95,7 @@ Em outro ensaio, um documento de 900 linhas de acompanhamento ocupou 7.207 token
 
 ## Compatibilidade com Codex
 
-A integração anterior permanece disponível com `python3 adaptador.py --codex`. Quem encaminhava um evento `PreToolUse` diretamente à versão anterior precisa acrescentar essa opção. Nesse modo o programa consulta `rtk hook codex` e confere a resposta antes de propor o comando. Os [cinco casos originais](../resultados/propostas.json) usaram eventos sintéticos. Nenhum hook é instalado e o adaptador não altera permissões.
+A integração anterior permanece disponível com `python3 ferramentas/adaptador.py --codex`. Quem encaminhava um evento `PreToolUse` diretamente à versão anterior precisa acrescentar essa opção. Nesse modo o programa consulta `rtk hook codex` e confere a resposta antes de propor o comando. Os [cinco casos originais](../resultados/propostas.json) usaram eventos sintéticos. Nenhum hook é instalado e o adaptador não altera permissões.
 
 O cliente precisa enviar um evento completo. Um pedido com apenas `command` pertence à interface neutra. Se o hook não emitir sugestão, o modo Codex retorna `null`. Veja a montagem do evento sintético em [integracao.py](../tests/integracao.py). Um retorno vazio não autoriza nenhuma ação.
 

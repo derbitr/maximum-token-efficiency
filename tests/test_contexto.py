@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch, Mock
 import subprocess
-import adaptador
-import contexto as c
+from ferramentas import adaptador
+from ferramentas import contexto as c
 
 
 class Testes(unittest.TestCase):
@@ -16,7 +16,7 @@ class Testes(unittest.TestCase):
 
     def test_nomes(self):
         itens = ["a b", "ç", ".oculto", "linha\nnova", '"fim"', "-opcao"]
-        with patch("contexto.os.listdir", return_value=itens):
+        with patch("ferramentas.contexto.os.listdir", return_value=itens):
             self.assertEqual(list(map(json.loads, c.nomes(self.pasta).splitlines())), sorted(itens))
 
     def test_nomes_em_disco(self):
@@ -29,28 +29,28 @@ class Testes(unittest.TestCase):
         self.assertEqual(c.nomes(self.pasta), "")
 
     def test_recuperar(self):
-        with patch("contexto.executar", return_value="resto") as run:
+        with patch("ferramentas.contexto.executar", return_value="resto") as run:
             self.assertEqual(c.recuperar("[+1 hidden: rtk recall 12345678]\n", self.pasta), "resto")
             run.assert_called_once_with(["rtk", "recall", "12345678"], self.pasta)
 
     def test_sem_id(self):
-        with patch("contexto.executar") as run:
+        with patch("ferramentas.contexto.executar") as run:
             self.assertEqual(c.recuperar("[rtk recall x; comando]", self.pasta), "")
             run.assert_not_called()
 
     def test_cobertura(self):
         (self.pasta/"a").touch()
         (self.pasta/"b").touch()
-        with patch("contexto.executar", side_effect=["640  a  0B\n[+1 hidden: rtk recall 12345678]\n", "640  b  0B\n"]):
+        with patch("ferramentas.contexto.executar", side_effect=["640  a  0B\n[+1 hidden: rtk recall 12345678]\n", "640  b  0B\n"]):
             self.assertTrue(c.conferir(self.pasta).endswith("640  b  0B\n"))
 
     def test_recall_indisponivel(self):
         (self.pasta/"a").touch()
-        with patch("contexto.executar", side_effect=["[+1 hidden: rtk recall 12345678]", subprocess.CalledProcessError(1, "rtk")]):
+        with patch("ferramentas.contexto.executar", side_effect=["[+1 hidden: rtk recall 12345678]", subprocess.CalledProcessError(1, "rtk")]):
             self.assertEqual(c.conferir(self.pasta), '"a"\n')
 
     def test_pasta_mudou(self):
-        with patch("contexto.executar",return_value=""), patch("contexto.os.listdir",side_effect=[["a"],["b"]]):
+        with patch("ferramentas.contexto.executar",return_value=""), patch("ferramentas.contexto.os.listdir",side_effect=[["a"],["b"]]):
             with self.assertRaises(RuntimeError):
                 c.conferir(self.pasta)
 
@@ -80,7 +80,7 @@ class Testes(unittest.TestCase):
     def test_resposta_do_hook(self):
         ev={"tool_name":"Bash","hook_event_name":"PreToolUse","tool_input":{"command":"ls"}}
         opt={"hookEventName":"PreToolUse","permissionDecision":"allow","updatedInput":{"command":"rtk ls"}}
-        with patch("adaptador.shutil.which",return_value="/bin/rtk"), patch("adaptador.subprocess.run") as run:
+        with patch("ferramentas.adaptador.shutil.which",return_value="/bin/rtk"), patch("ferramentas.adaptador.subprocess.run") as run:
             for key,val in [("permissionDecision","deny"),("updatedInput",{"command":"rtk ls /"}),("hookEventName","PostToolUse")]:
                 run.return_value=Mock(stdout=json.dumps({"hookSpecificOutput":dict(opt,**{key:val})}))
                 self.assertIsNone(adaptador.propor_codex(ev))

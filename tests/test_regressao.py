@@ -10,9 +10,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-import adaptador
-import contexto
-from dados_json import ler_json
+from ferramentas import adaptador
+from ferramentas import contexto
+from ferramentas.dados_json import ler_json
 from laboratorio import medir
 
 BASE = Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ class Regressao(unittest.TestCase):
         self.pasta = Path(tmp.name)
 
     def cli(self, arquivo, *args, entrada=""):
-        return subprocess.run([sys.executable, "-S", str(BASE / arquivo), *args],
+        return subprocess.run([sys.executable, "-S", str(BASE / "ferramentas" / arquivo), *args],
                               cwd=self.pasta, capture_output=True, text=True,
                               input=entrada, timeout=15)
 
@@ -55,13 +55,13 @@ class Regressao(unittest.TestCase):
     def test_sem_proposta_do_hook(self):
         evento = dict(tool_name="Bash", hook_event_name="PreToolUse",
                       tool_input={"command": "ls"})
-        with patch("adaptador.shutil.which", return_value="rtk"), \
-                patch("adaptador.subprocess.run", return_value=SimpleNamespace(stdout="")):
+        with patch("ferramentas.adaptador.shutil.which", return_value="rtk"), \
+                patch("ferramentas.adaptador.subprocess.run", return_value=SimpleNamespace(stdout="")):
             self.assertIsNone(adaptador.propor_codex(evento))
 
     def test_stderr_textual(self):
         saida = subprocess.CompletedProcess(["x"], 0, b"ok", b"aviso")
-        with patch("contexto.subprocess.run", return_value=saida), redirect_stderr(io.StringIO()) as log:
+        with patch("ferramentas.contexto.subprocess.run", return_value=saida), redirect_stderr(io.StringIO()) as log:
             self.assertEqual(contexto.executar(["x"], self.pasta), "ok")
             self.assertEqual(log.getvalue(), "aviso")
             saida.returncode = 7
@@ -70,24 +70,24 @@ class Regressao(unittest.TestCase):
             self.assertEqual(erro.exception.returncode, 7)
 
     def test_pasta_vazia(self):
-        with patch("contexto.executar") as run, redirect_stderr(io.StringIO()) as log:
+        with patch("ferramentas.contexto.executar") as run, redirect_stderr(io.StringIO()) as log:
             self.assertEqual(contexto.conferir(self.pasta), "")
             self.assertEqual(log.getvalue(), "")
             run.assert_not_called()
-        with patch("contexto.os.listdir", side_effect=[[], ["novo"]]):
+        with patch("ferramentas.contexto.os.listdir", side_effect=[[], ["novo"]]):
             with self.assertRaises(RuntimeError):
                 contexto.conferir(self.pasta)
 
     def test_rtk_interrompido(self):
         (self.pasta / "a").touch()
         for erro in (subprocess.TimeoutExpired("rtk", 15), subprocess.CalledProcessError(1, "rtk")):
-            with patch("contexto.executar", side_effect=erro), redirect_stderr(io.StringIO()) as log:
+            with patch("ferramentas.contexto.executar", side_effect=erro), redirect_stderr(io.StringIO()) as log:
                 self.assertEqual(contexto.conferir(self.pasta), '"a"\n')
                 self.assertIn("JSONL", log.getvalue())
 
     def test_pasta_muda_na_falha(self):
-        with patch("contexto.os.listdir", side_effect=[["a"], ["b"]]), \
-                patch("contexto.executar", side_effect=FileNotFoundError):
+        with patch("ferramentas.contexto.os.listdir", side_effect=[["a"], ["b"]]), \
+                patch("ferramentas.contexto.executar", side_effect=FileNotFoundError):
             with self.assertRaises(RuntimeError):
                 contexto.conferir(self.pasta)
 

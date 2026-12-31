@@ -6,7 +6,7 @@ import json
 import platform
 import tracemalloc
 
-from contexto import trechos, trechos_arquivo
+from ferramentas.contexto import trechos, trechos_arquivo
 
 
 def medir(leitura):

@@ -3,7 +3,7 @@ from hashlib import sha256
 from itertools import permutations
 from pathlib import Path
 from laboratorio.auditar_agentes import auditar, custo, exigir, somar
-from dados_json import ler_json
+from ferramentas.dados_json import ler_json
 
 BASE = Path(__file__).resolve().parents[1] / "experimento"
 MODOS = ("sem", "v1", "v2")

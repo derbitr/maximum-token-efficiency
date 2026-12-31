@@ -51,15 +51,15 @@ class Evidencia(unittest.TestCase):
 
     def test_avisos_de_corte_incoerentes(self):
         from unittest.mock import patch
-        from contexto import conferir
+        from ferramentas.contexto import conferir
         for more, hidden in [(2,1),(1,5)]:
             saida = f"640  a  0B\n... ({more} more)\n[+{hidden} hidden: rtk recall abcdef12]\n"
-            with patch("contexto.os.listdir",return_value=["a","b"]), \
-                    patch("contexto.executar",side_effect=[saida,"640  b  0B\n"]):
+            with patch("ferramentas.contexto.os.listdir",return_value=["a","b"]), \
+                    patch("ferramentas.contexto.executar",side_effect=[saida,"640  b  0B\n"]):
                 self.assertEqual(conferir("."),'"a"\n"b"\n')
 
     def test_janelas_em_fluxo(self):
-        from contexto import trechos_linhas
+        from ferramentas.contexto import trechos_linhas
         from itertools import product
         for mascara in product(("a","b"),repeat=7):
             if "b" not in mascara:
@@ -70,7 +70,7 @@ class Evidencia(unittest.TestCase):
                 self.assertEqual(trechos_linhas(iter(mascara),"b",raio),esperado)
 
     def test_unicode_arquivo(self):
-        from contexto import trechos_arquivo, trechos
+        from ferramentas.contexto import trechos_arquivo, trechos
         from pathlib import Path
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as d:

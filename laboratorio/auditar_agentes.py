@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from dados_json import ler_json
+from ferramentas.dados_json import ler_json
 
 BASE = Path(__file__).resolve().parents[1]
 PASTA = BASE / "experimento/autonomia"
@@ -53,7 +53,7 @@ def avaliar(obj, esperado):
 
 
 def auditar(p, g, sessoes, candidata=None):
-    skill = (BASE/"skills/eficiencia-de-tokens/SKILL.md").read_text(encoding="utf-8")
+    skill = (BASE/"experimento/autonomia/v1.md").read_text(encoding="utf-8")
     if candidata is None:
         exigir(sha256(skill.encode()).hexdigest() == p["skill_sha256"], "Versão da skill")
         versoes = {"com": skill}

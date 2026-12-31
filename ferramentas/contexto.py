@@ -10,7 +10,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from dados_json import ler_json, numero_finito
+if __package__:
+    from .dados_json import ler_json, numero_finito
+else:
+    from dados_json import ler_json, numero_finito
 
 
 def executar(args, pasta):
@@ -180,7 +183,7 @@ def main():
     sub.add_parser("demo", help="Consultar a amostra incluída, sem RTK nem rede")
     a = cli.parse_args()
     if a.modo == "demo":
-        dados = json.loads((Path(__file__).resolve().parent / "resultados" / "medidas.json").read_text(encoding="utf-8"))
+        dados = json.loads((Path(__file__).resolve().parents[1] / "resultados" / "medidas.json").read_text(encoding="utf-8"))
         print("Amostra salva |", dados["rtk"], "|", dados["tokenizador"])
         for k in ("ls", "rtk", "rtk_com_recall", "simples", "nomes"):
             m = dados["medidas"][k]

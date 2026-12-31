@@ -41,7 +41,7 @@ A V1 fez três rodadas de leitura e ainda ficou sem o dado que faltava. A V2 leu
 Na raiz do projeto extraído, com Python 3.10 ou superior, compare o [arquivo original](../exemplos/lote-93.jsonl) com a saída compactada. Este exemplo usa redirecionamento do shell Bash.
 
 ```bash
-python3 -B -S contexto.py eventos --compacto < exemplos/lote-93.jsonl
+python3 -B -S ferramentas/contexto.py eventos --compacto < exemplos/lote-93.jsonl
 ```
 
 A saída tem cinco linhas no total. Quatro são do processo A e uma do processo B. O número de linhas da saída é uma coincidência com a frequência procurada.

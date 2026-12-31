@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import contexto
+from ferramentas import contexto
 from laboratorio import cobertura
 from laboratorio.verificar import inventario, verificar
 
@@ -20,7 +20,8 @@ class Verificacao(unittest.TestCase):
         with tempfile.TemporaryDirectory() as pasta:
             raiz = Path(pasta)
             shutil.copytree(BASE / "resultados", raiz / "resultados")
-            shutil.copyfile(BASE / "demo.html", raiz / "demo.html")
+            (raiz / "paineis").mkdir()
+            shutil.copyfile(BASE / "paineis/demo.html", raiz / "paineis/demo.html")
             p = raiz / "resultados" / "recall.txt"
             p.write_text(p.read_text().replace("amostra-050", "amostra-051"))
             with self.assertRaisesRegex(ValueError, "recall"):
@@ -34,15 +35,15 @@ class Verificacao(unittest.TestCase):
         self.assertFalse(inventario({"amostra-000.md"}, ["amostra-000.md\n"*2])["exato"])
 
     def test_aviso_falso(self):
-        with patch("contexto.executar") as run:
+        with patch("ferramentas.contexto.executar") as run:
             for texto in ("arquivo rtk recall 12345678]", "[rtk recall 12345678]",
                           "[+1 hidden: rtk recall 12345678]\nmais texto"):
                 self.assertEqual(contexto.recuperar(texto, BASE), "")
             run.assert_not_called()
 
     def test_formato_desconhecido(self):
-        with patch("contexto.os.listdir", return_value=["a"]), \
-                patch("contexto.executar", return_value="640  a  0B\nlinha extra\n"):
+        with patch("ferramentas.contexto.os.listdir", return_value=["a"]), \
+                patch("ferramentas.contexto.executar", return_value="640  a  0B\nlinha extra\n"):
             self.assertEqual(contexto.conferir(BASE), '"a"\n')
 
     def test_pasta_com_corte(self):
@@ -50,8 +51,8 @@ class Verificacao(unittest.TestCase):
         resumo = (pasta / "rtk.txt").read_text().replace("<ID>", "12345678")
         extra = (pasta / "recall.txt").read_text()
         nomes = (pasta / "simples.txt").read_text().splitlines()
-        with patch("contexto.os.listdir", return_value=nomes), \
-                patch("contexto.executar", side_effect=[resumo, extra]):
+        with patch("ferramentas.contexto.os.listdir", return_value=nomes), \
+                patch("ferramentas.contexto.executar", side_effect=[resumo, extra]):
             self.assertEqual(contexto.conferir(BASE), resumo + extra)
 
     def test_cobertura_com_falha(self):

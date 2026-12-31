@@ -7,7 +7,7 @@ import unittest
 from decimal import Decimal
 from pathlib import Path
 
-from contexto import eventos
+from ferramentas.contexto import eventos
 
 BASE = Path(__file__).resolve().parents[1]
 
@@ -48,7 +48,7 @@ class Documentacao(unittest.TestCase):
         self.assertEqual({c["codigo"] for c in exemplos}, {0,1})
         for caso in exemplos:
             with self.subTest(caso=caso):
-                p = subprocess.run([sys.executable,"-B","-S",str(BASE/"adaptador.py")],
+                p = subprocess.run([sys.executable,"-B","-S",str(BASE/"ferramentas/adaptador.py")],
                                    input=caso["entrada"],text=True,capture_output=True,timeout=10)
                 self.assertEqual(p.returncode,caso["codigo"])
                 if p.returncode:

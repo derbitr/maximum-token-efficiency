@@ -83,5 +83,5 @@ class ComparacaoV2(unittest.TestCase):
             self.assertEqual((r["contrato"], r["conteudo"], r["decisao"]), (0, 0, 0))
 
     def test_painel(self):
-        html = (BASE.parent/"agentes.html").read_text(encoding="utf-8")
+        html = (BASE.parent/"paineis/agentes.html").read_text(encoding="utf-8")
         self.assertEqual(json.JSONDecoder().raw_decode(html.split("const dados=",1)[1])[0], painel())

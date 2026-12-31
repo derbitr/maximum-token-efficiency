@@ -3,7 +3,7 @@ import argparse
 import re
 from pathlib import Path
 
-from dados_json import ler_json
+from ferramentas.dados_json import ler_json
 
 ROTAS = {k: (k,) for k in ("ls", "rtk", "recall", "nomes", "simples")}
 ROTAS["rtk_com_recall"] = ("rtk", "recall")
@@ -71,20 +71,22 @@ def verificar(raiz, enc=None):
         texto = documento() if k == "original" else ler(k + ".txt")
         conferir_textos([texto], rel["documento"][k], k)
         exigir("marca_especifica" in texto and rel["documento"][k]["marcador"], k)
-    pagina = (raiz / "demo.html").read_text(encoding="utf-8")
+    pagina = (raiz / "paineis/demo.html").read_text(encoding="utf-8")
     dados = pagina.partition("const samples=")[2].partition(";")[0]
     exigir(ler_json(dados) == m, "dados da demonstração")
-    links = re.findall(r'href="([^"]+)"', pagina)
     guia = (raiz / "README.md").read_text(encoding="utf-8")
-    links += re.findall(r"\]\(([^)]+)\)", guia)
-    for link in links:
+    links = [(raiz, v) for v in re.findall(r"\]\(([^)]+)\)", guia)]
+    for painel in ("demo.html", "agentes.html", "comparativo.html"):
+        html = (raiz / "paineis" / painel).read_text(encoding="utf-8")
+        links.extend((raiz / "paineis", v) for v in re.findall(r'href="([^"]+)"', html))
+    for base, link in links:
         if not link.startswith(("https://", "#")):
-            destino = (raiz / link.partition("#")[0]).resolve()
+            destino = (base / link.partition("#")[0]).resolve()
             exigir(destino.is_relative_to(raiz.resolve()) and destino.is_file(), link)
     exigir(set(re.findall(r'data-key="([^"]+)"', pagina)) == set(m)-{"recall"}, "botões")
     for k, rotulo in [("ls", "ls -la"), ("rtk", "rtk ls -la"),
                       ("rtk_com_recall", "Resumo + complemento"), ("simples", "ls -1A"),
-                      ("nomes", "contexto.py nomes")]:
+                      ("nomes", "ferramentas/contexto.py nomes")]:
         qtd = format(m[k]["tokens"], ",").replace(",", ".")
         linha = f"| {rotulo} | {qtd} | {m[k]['encontrados']} |"
         exigir(linha in guia.replace("`", "").replace("**", ""), "tabela do README / " + k)
@@ -99,7 +101,7 @@ if __name__ == "__main__":
         try:
             import tiktoken
         except ImportError:
-            cli.error("Para recontar tokens, instale requirements.txt.")
+            cli.error("Para recontar tokens, instale laboratorio/requirements.txt.")
         enc = tiktoken.get_encoding("o200k_base")
     try:
         verificar(Path(__file__).resolve().parents[1], enc)

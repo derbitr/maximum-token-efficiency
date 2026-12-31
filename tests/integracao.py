@@ -7,8 +7,8 @@ import subprocess
 import tempfile
 import unittest
 
-from adaptador import propor, propor_codex
-from contexto import conferir
+from ferramentas.adaptador import propor, propor_codex
+from ferramentas.contexto import conferir
 
 
 class Integracao(unittest.TestCase):

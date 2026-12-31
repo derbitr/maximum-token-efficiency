@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import unittest
 from laboratorio.comparar import ler, validar, transicoes, ROTAS
-from contexto import eventos, trechos
+from ferramentas.contexto import eventos, trechos
 
 BASE = Path(__file__).resolve().parents[1]
 
@@ -95,7 +95,7 @@ class Comparativo(unittest.TestCase):
         self.assertEqual(s,"1  A\n2  B\n3  C\n4  D\n")
 
     def test_comparativo_e_documentacao(self):
-        html = (BASE/"comparativo.html").read_text(encoding="utf-8")
+        html = (BASE/"paineis/comparativo.html").read_text(encoding="utf-8")
         embutido = json.JSONDecoder().raw_decode(html.split("const rel=",1)[1])[0]
         self.assertEqual(embutido,self.relatorio)
         a,b = [self.relatorio["rotas"][k] for k in ("integral","unificado")]

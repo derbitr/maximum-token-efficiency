@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import tempfile
 
-from dados_json import ler_json
+from ferramentas.dados_json import ler_json
 from laboratorio.medir import limpar
 from laboratorio.verificar import inventario
 
@@ -59,7 +59,7 @@ def preparar(pasta):
         for item in estados():
             print(json.dumps(dict(reversed(list(item.items())))), file=f)
     for nome in ("contexto.py", "dados_json.py"):
-        shutil.copyfile(BASE/nome, pasta/nome)
+        shutil.copyfile(BASE/"ferramentas"/nome, pasta/nome)
 
 
 def coletar():
@@ -200,8 +200,9 @@ def analisar(amostra):
         return len(enc.encode_ordinary(s))
     dados = amostra["dados"]
     linhas = conferir(dados)
-    skills = {p.parent.name: contar(p.read_text(encoding="utf-8"))
-              for p in sorted((BASE/"skills").glob("*/SKILL.md"))}
+    # O ensaio de comandos usou a V1. A versão para instalação pode evoluir.
+    skills = {"eficiencia-de-tokens": contar(
+        (BASE/"experimento/autonomia/v1.md").read_text(encoding="utf-8"))}
     historico = {p.stem: contar(p.read_text(encoding="utf-8"))
                  for p in sorted((BASE/"docs/historico").glob("*.md"))}
     for nome,partes in ROTAS.items():
@@ -291,7 +292,7 @@ def main():
     for k, v in r["contraprova"].items():
         print(k, "com ordem invertida:", v["linhas"], "linhas e", v["transicoes"], "mudanças")
     print("Guias anteriores:", sum(r["historico"].values()), "tokens")
-    print("Skill Eficiência de tokens:", sum(r["skills"].values()), "tokens")
+    print("Skill Eficiência de tokens (V1 histórica):", sum(r["skills"].values()), "tokens")
 
 
 if __name__ == "__main__":

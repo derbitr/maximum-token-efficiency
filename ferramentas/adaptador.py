@@ -6,7 +6,10 @@ import shutil
 import subprocess
 import sys
 
-from dados_json import ler_json
+if __package__:
+    from .dados_json import ler_json
+else:
+    from dados_json import ler_json
 
 PERMITIDOS = {"ls", "ls -la", "git status", "git diff --stat", "git log --oneline -5"}
 

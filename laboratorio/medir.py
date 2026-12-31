@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 from laboratorio.verificar import inventario, documento, ROTAS
-from contexto import executar, recuperar, nomes, trechos
+from ferramentas.contexto import executar, recuperar, nomes, trechos
 
 
 def limpar(texto):
@@ -19,13 +19,13 @@ def limpar(texto):
 
 def comparar(total, pasta, preco=None, digest=False):
     if not shutil.which("ls") or not shutil.which("rtk"):
-        raise SystemExit("Uma nova medição requer ls e RTK no PATH. Use Linux ou WSL com GNU ls. A amostra está em demo.html.")
+        raise SystemExit("Uma nova medição requer ls e RTK no PATH. Use Linux ou WSL com GNU ls. A amostra está em paineis/demo.html.")
     if any(pasta.iterdir()):
         raise ValueError("Use uma pasta de teste vazia.")
     try:
         import tiktoken
     except ImportError:
-        raise SystemExit("Para medir, instale as dependências com python -m pip install -r requirements.txt")
+        raise SystemExit("Para medir, instale as dependências com python -m pip install -r laboratorio/requirements.txt")
     enc = tiktoken.get_encoding("o200k_base")
 
     def tokens(s):

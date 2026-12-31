@@ -46,7 +46,7 @@ class Eficiencia(unittest.TestCase):
 
     def test_retomada_do_exemplo(self):
         def ler_trechos(*opcoes):
-            return subprocess.run([sys.executable,"-B","-S","contexto.py","trechos",
+            return subprocess.run([sys.executable,"-B","-S","ferramentas/contexto.py","trechos",
                                    "exemplos/politica.txt","lote-47",*opcoes], cwd=BASE,
                                   capture_output=True,text=True,check=True,timeout=10).stdout
         parcial = ler_trechos()
