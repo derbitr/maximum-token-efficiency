@@ -4,7 +4,7 @@
 
 Ao estudar orquestração de agentes, fiz um teste. Entreguei a mesma tarefa a três sessões independentes. Todas descobriram que o processo voltou ao estado A. Só uma acertou quantos registros havia nesse estado.
 
-[Reproduzir o caso](docs/caso-93.md) · [Escolher uma skill](docs/uso.md) · [Ver as 36 sessões](docs/v2.md) · [Baixar o projeto](https://github.com/derbitr/maximum-token-efficiency/archive/refs/heads/main.zip)
+[Reproduzir o caso](docs/caso-93.md) · [Escolher uma skill](docs/uso.md) · [Ver as 36 sessões](docs/v2.md) · [ZIP da branch principal](https://github.com/derbitr/maximum-token-efficiency/archive/refs/heads/main.zip)
 
 [![No lote 93, o log original tem cinco registros em A. O resumo mostra duas entradas em A.](midia/lote-93.svg)](docs/caso-93.md)
 
@@ -89,7 +89,7 @@ A comparação principal é `(1 − 917 / 1.844) × 100 = 50,27%` menos tokens d
 
 ## Experimente em um minuto
 
-**Com acesso ao repositório privado**, abra o [caso 93](docs/caso-93.md) ou extraia o [ZIP](https://github.com/derbitr/maximum-token-efficiency/archive/refs/heads/main.zip) e abra `agentes.html` no navegador. Escolha a rodada B, caso 6. Depois veja o caso 2, em que a V2 gastou mais que as outras opções. Os três painéis funcionam offline.
+Abra o [caso 93](docs/caso-93.md) ou extraia o pacote desta revisão e abra `agentes.html` no navegador. Escolha a rodada B, caso 6. Depois veja o caso 2, em que a V2 gastou mais que as outras opções. Os três painéis funcionam offline.
 
 **Com Python 3.10 ou superior**, execute na raiz da pasta extraída. O primeiro comando mostra os dados da listagem. O segundo confere as 36 sessões salvas, sem chamar o modelo.
 
@@ -110,4 +110,4 @@ Uma semana depois, como o próximo agente descobre se essa decisão ainda vale? 
 
 ## Acesso e uso
 
-Esta edição está em revisão privada. Os links do GitHub e do ZIP exigem uma conta com acesso ao projeto. A licença de redistribuição do material autoral ainda está em aberto. O [RTK](https://github.com/rtk-ai/rtk) é um projeto independente, com licença própria. O pacote usa o executável instalado pelo leitor nos testes de integração.
+Esta edição está em revisão privada. O ZIP da branch principal pode ter outra estrutura. Use o guia que acompanha a cópia extraída. Os links do GitHub e do ZIP exigem uma conta com acesso ao projeto. A licença de redistribuição do material autoral ainda está em aberto. O [RTK](https://github.com/rtk-ai/rtk) é um projeto independente, com licença própria. O pacote usa o executável instalado pelo leitor nos testes de integração.

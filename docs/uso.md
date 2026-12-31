@@ -62,7 +62,7 @@ O primeiro recorte termina na linha 4. O segundo inclui as linhas 11 e 12. O scr
 
 ## Quero explorar os resultados sem terminal
 
-[Baixe o ZIP do projeto](https://github.com/derbitr/maximum-token-efficiency/archive/refs/heads/main.zip), extraia a pasta inteira e abra um dos arquivos no navegador. Os links para HTML no GitHub mostram o código. As consultas do painel usam dados salvos e não consomem créditos.
+Extraia o ZIP que acompanha este guia e abra um dos arquivos no navegador. O [ZIP da branch principal](https://github.com/derbitr/maximum-token-efficiency/archive/refs/heads/main.zip) pode corresponder a outra revisão. Os links para HTML no GitHub mostram o código. As consultas do painel usam dados salvos e não consomem créditos.
 
 | Abra na pasta extraída | Experimente | Alternativa no GitHub |
 |---|---|---|
