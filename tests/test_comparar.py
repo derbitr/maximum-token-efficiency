@@ -2,10 +2,10 @@
 from pathlib import Path
 import json
 import unittest
-from comparar import ler, validar, transicoes, ROTAS
+from laboratorio.comparar import ler, validar, transicoes, ROTAS
 from contexto import eventos, trechos
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 
 
 class Comparativo(unittest.TestCase):
@@ -38,6 +38,23 @@ class Comparativo(unittest.TestCase):
         d["texto"] = d["texto"].replace("amostra-074.md","amostra-073.md")
         with self.assertRaises(ValueError):
             validar(self.amostra, self.relatorio)
+
+    def test_primeiro_estado_nulo(self):
+        linha = '{"id":"a","estado":null}'
+        self.assertEqual(transicoes(linha + "\n" + linha), [("a", None)])
+        for ident in ([], None, "", "   "):
+            with self.subTest(ident=ident), self.assertRaises(ValueError):
+                transicoes(json.dumps({"id": ident, "estado": "fila"}))
+
+    def test_repeticao_na_rota_com_recuperacao(self):
+        for fonte, rota in (("eventos", "com_recall"), ("colunas", "nativo_especializado")):
+            with self.subTest(rota=rota):
+                amostra, relatorio = ler("retornos.json"), ler("comparacao.json")
+                registro = amostra["dados"][fonte]
+                registro["texto"] += registro["texto"].splitlines()[-1] + "\n"
+                relatorio["rotas"][rota]["eventos"] += 1
+                with self.assertRaisesRegex(ValueError, "doze mudanças"):
+                    validar(amostra, relatorio)
 
     def test_transicao_perdida(self):
         d = self.dados["compacto"]

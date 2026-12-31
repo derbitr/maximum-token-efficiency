@@ -9,10 +9,10 @@ import subprocess
 import tempfile
 
 from dados_json import ler_json
-from medir import limpar
-from verificar import inventario
+from laboratorio.medir import limpar
+from laboratorio.verificar import inventario
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 ROTAS = {
     "integral": ("bruto", "documento", "fluxo"),
     "so_resumo": ("resumo", "documento", "fluxo"),
@@ -100,7 +100,9 @@ def transicoes(texto):
         if not isinstance(dado, dict) or set(dado) != {"id", "estado"}:
             raise ValueError("Evento fora do formato")
         k = dado["id"]
-        if anteriores.get(k) != dado["estado"]:
+        if not isinstance(k, str) or not k.strip():
+            raise ValueError("Identificador de evento inválido")
+        if k not in anteriores or anteriores[k] != dado["estado"]:
             mudancas.append((k,dado["estado"]))
         anteriores[k] = dado["estado"]
     return mudancas
@@ -261,7 +263,7 @@ def validar(amostra, relatorio):
         if (not v["correto"] or not _contagem(c.get("tokens"))
                 or not all(type(c.get(k)) is type(x) and c[k]==x for k,x in v.items())):
             raise ValueError("Contraprova inconsistente em " + nome)
-    for nome in ("unificado", "simples", "jsonl"):
+    for nome in ("com_recall", "unificado", "simples", "jsonl", "nativo_especializado"):
         if linhas[nome]["eventos"] != 12:
             raise ValueError("O filtro não preservou exatamente as doze mudanças")
 

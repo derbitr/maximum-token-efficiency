@@ -8,7 +8,7 @@ from unittest.mock import patch
 import adaptador
 import contexto
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 
 
 class Portabilidade(unittest.TestCase):
@@ -68,7 +68,27 @@ class Portabilidade(unittest.TestCase):
                 self.assertEqual(executar.call_args.args[0], [caminho, "hook", "codex"])
 
     def test_integracao_sem_ls(self):
-        from integracao import Integracao
-        with patch("integracao.shutil.which", side_effect=lambda nome: None if nome == "ls" else nome):
+        from tests.integracao import Integracao
+        with patch("tests.integracao.shutil.which", side_effect=lambda nome: None if nome == "ls" else nome):
             with self.assertRaisesRegex(AssertionError, "Falta ls no PATH"):
                 Integracao().setUp()
+
+    def test_uso_sem_laboratorio_ou_pacotes(self):
+        import shutil
+        import tempfile
+        with tempfile.TemporaryDirectory() as pasta:
+            def chamar(*args, entrada=""):
+                return subprocess.run([sys.executable, "-B", "-S", *args], input=entrada,
+                                      cwd=pasta, timeout=10, text=True, capture_output=True,
+                                      check=True).stdout
+            for nome in ("dados_json.py", "contexto.py"):
+                shutil.copyfile(BASE / nome, Path(pasta) / nome)
+            nomes = chamar("contexto.py", "nomes", ".")
+            self.assertEqual(list(map(json.loads, nomes.splitlines())), ["contexto.py", "dados_json.py"])
+            evento = '{"id":"x","estado":"A"}\n'
+            self.assertEqual(len(chamar("contexto.py", "eventos", entrada=evento*2).splitlines()), 1)
+            self.assertIn("import json", chamar("contexto.py", "trechos", "dados_json.py", "import json"))
+            (Path(pasta) / "contexto.py").unlink()
+            shutil.copyfile(BASE / "adaptador.py", Path(pasta) / "adaptador.py")
+            self.assertEqual(json.loads(chamar("adaptador.py", "git", "status"))["proposta"],
+                             ["rtk", "git", "status"])

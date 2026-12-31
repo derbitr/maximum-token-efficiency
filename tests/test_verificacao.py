@@ -6,10 +6,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 import contexto
-import cobertura
-from verificar import inventario, verificar
+from laboratorio import cobertura
+from laboratorio.verificar import inventario, verificar
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 
 
 class Verificacao(unittest.TestCase):
@@ -56,7 +56,7 @@ class Verificacao(unittest.TestCase):
 
     def test_cobertura_com_falha(self):
         registros = [{"exato": True}, {"exato": False}]
-        with patch("cobertura.ensaios", return_value=registros), patch("builtins.print") as log:
+        with patch("laboratorio.cobertura.ensaios", return_value=registros), patch("builtins.print") as log:
             with self.assertRaisesRegex(SystemExit, "Falha de cobertura"):
                 cobertura.main()
             log.assert_called_once()

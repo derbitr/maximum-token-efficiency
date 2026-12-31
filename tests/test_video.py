@@ -2,7 +2,7 @@
 from fractions import Fraction
 import unittest
 
-from verificar_video import conferir_tempos
+from laboratorio.verificar_video import conferir_tempos
 
 
 class Cadencia(unittest.TestCase):

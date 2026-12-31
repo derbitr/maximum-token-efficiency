@@ -4,7 +4,7 @@ import re
 import unittest
 import xml.etree.ElementTree as ET
 
-from avaliar_v2 import BASE as EXPERIMENTOS, arquivos, resumo, revisar
+from laboratorio.avaliar_v2 import BASE as EXPERIMENTOS, arquivos, resumo, revisar
 
 BASE = EXPERIMENTOS.parent
 

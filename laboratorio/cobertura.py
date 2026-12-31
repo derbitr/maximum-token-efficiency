@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def ensaios():
-    from medir import comparar
+    from laboratorio.medir import comparar
     registros = []
     for n in (10, 49, 50, 51, 75, 100, 250):
         with tempfile.TemporaryDirectory() as pasta:

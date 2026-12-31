@@ -2,7 +2,7 @@
 
 [Guia de uso](uso.md) · [Painel offline](uso.md#quero-explorar-os-resultados-sem-terminal) · [Guia de integração](contratos.md) · [Voltar ao projeto](../README.md)
 
-> Para saber o que aconteceu quando o modelo pôde escolher as consultas, veja o [teste com oito sessões no OpenDesign](agentes.md).
+> Para saber o que aconteceu quando o modelo pôde escolher as consultas, veja o [piloto com oito sessões](agentes.md) e as [36 sessões que compararam as versões](v2.md).
 
 Imagine que um agente recebe uma tarefa de revisão. O lote 47 parece pronto. Antes de afirmar isso, ele precisa listar os arquivos, conferir a política de liberação e explicar o que aconteceu nos dois processos que acompanharam o lote.
 
@@ -121,16 +121,17 @@ Para estimar um preço hipotético, multiplique a diferença de tokens de entrad
 Na raiz do pacote, com Python 3.10 ou superior, rode as duas verificações offline.
 
 ```bash
-python3 -B -S comparar.py
-python3 -B -S -m unittest test_comparar -v
+python3 -B -S -m laboratorio.comparar
+python3 -B -S -m unittest tests.test_comparar -v
 ```
 
-A primeira lê os [retornos normalizados](../resultados/retornos.json), confere a evidência das rotas e mostra as contagens salvas. A segunda exercita as falhas. Com `tiktoken==0.12.0` e o vocabulário `o200k_base` disponível, `python3 comparar.py --recontar` recalcula os tokens, inclusive os da skill atual e dos três guias históricos.
+A primeira lê os [retornos normalizados](../resultados/retornos.json), confere a evidência das rotas e mostra as contagens salvas. A segunda exercita as falhas. Com `tiktoken==0.12.0` e o vocabulário `o200k_base` disponível, `python3 -m laboratorio.comparar --recontar` recalcula os tokens, inclusive os da skill atual e dos três guias históricos.
 
 ### O que faz uma coleta ser recusada
 
 - A lista de 75 nomes precisa corresponder ao manifesto. A triagem precisa mostrar 50 e a recuperação deve começar com as mesmas linhas e completar as outras 25.
 - A regra e a ressalva precisam aparecer nas janelas esperadas, com conteúdo e números de linha iguais aos da fonte. Acrescentar uma linha que inverte a decisão invalida o teste.
+- Nos filtros por processo, as 12 mudanças precisam produzir exatamente 12 registros. Duplicar o último registro preserva o caminho, mas muda o custo da rota e invalida a comparação.
 - A contraprova inverte a ordem dos campos nos 120 eventos. Reapresentar o fluxo original como se fosse invertido é um erro, mesmo que as transições sejam iguais.
 - Os custos devem ser inteiros positivos. A mesma leitura usada em duas rotas precisa ter a mesma contagem. Para recalcular os valores a partir do texto, use `--recontar`.
 
@@ -141,12 +142,12 @@ Esses critérios pertencem à amostra deste repositório. Uma versão do RTK que
 Ambiente utilizado em Linux com DSH `0.2.2-rc.1` instalado pelo pacote npm `@deepseek-ai/dsh`, Node `24.22.3`, RTK `1.2.0`, Python, tiktoken e os utilitários `ls`, `cat`, `grep`, `uniq` e `awk` no PATH. A primeira obtenção do vocabulário pode exigir rede. O pacote local do DSH precisa expor os módulos usados pelo [executor do ensaio](../experimento/dsh.mjs). Uma distribuição diferente pode exigir adaptação.
 
 ```bash
-python3 comparar.py --coletar > nova-coleta.json
+python3 -m laboratorio.comparar --coletar > nova-coleta.json
 ```
 
-O [gerador](../comparar.py) cria uma pasta temporária, gera as entradas e copia os dois scripts de leitura. O executor instancia `dsh-tool-bash`, `dsh-bash-local` e `dsh-subprocess-local` com comandos fixos, sem sessão, credenciais de modelo ou instalação de hooks. Cada chamada produz um texto renderizado pela ferramenta. Os comandos repetidos entre rotas são medidos uma vez e reutilizados na comparação. O teste interrompe a coleta diante de saída truncada, erro de execução ou evidência inesperada.
+O [gerador](../laboratorio/comparar.py) cria uma pasta temporária, gera as entradas e copia os dois scripts de leitura. O executor instancia `dsh-tool-bash`, `dsh-bash-local` e `dsh-subprocess-local` com comandos fixos, sem sessão, credenciais de modelo ou instalação de hooks. Cada chamada produz um texto renderizado pela ferramenta. Os comandos repetidos entre rotas são medidos uma vez e reutilizados na comparação. O teste interrompe a coleta diante de saída truncada, erro de execução ou evidência inesperada.
 
-O dono, o grupo e a referência de recuperação recebem marcadores antes da contagem. Cada retorno é contado separadamente. Os comandos internos do script de conferência rodam localmente. O modelo só receberia o texto final daquela chamada.
+O dono, o grupo e a referência de recuperação recebem marcadores antes da contagem. A coleta usa `LC_ALL=C`. Datas, horários e metadados da listagem permanecem no texto e podem variar entre execuções. Para conferir os números originais, use `--recontar` sobre o registro salvo. Cada retorno é contado separadamente. Os comandos internos do script de conferência rodam localmente. O modelo só receberia o texto final daquela chamada.
 
 ## Como a escolha da fonte muda a resposta
 

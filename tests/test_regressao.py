@@ -13,9 +13,9 @@ from unittest.mock import patch
 import adaptador
 import contexto
 from dados_json import ler_json
-import medir
+from laboratorio import medir
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 
 
 class Regressao(unittest.TestCase):
@@ -59,6 +59,25 @@ class Regressao(unittest.TestCase):
                 patch("adaptador.subprocess.run", return_value=SimpleNamespace(stdout="")):
             self.assertIsNone(adaptador.propor_codex(evento))
 
+    def test_stderr_textual(self):
+        saida = subprocess.CompletedProcess(["x"], 0, b"ok", b"aviso")
+        with patch("contexto.subprocess.run", return_value=saida), redirect_stderr(io.StringIO()) as log:
+            self.assertEqual(contexto.executar(["x"], self.pasta), "ok")
+            self.assertEqual(log.getvalue(), "aviso")
+            saida.returncode = 7
+            with self.assertRaises(subprocess.CalledProcessError) as erro:
+                contexto.executar(["x"], self.pasta)
+            self.assertEqual(erro.exception.returncode, 7)
+
+    def test_pasta_vazia(self):
+        with patch("contexto.executar") as run, redirect_stderr(io.StringIO()) as log:
+            self.assertEqual(contexto.conferir(self.pasta), "")
+            self.assertEqual(log.getvalue(), "")
+            run.assert_not_called()
+        with patch("contexto.os.listdir", side_effect=[[], ["novo"]]):
+            with self.assertRaises(RuntimeError):
+                contexto.conferir(self.pasta)
+
     def test_rtk_interrompido(self):
         (self.pasta / "a").touch()
         for erro in (subprocess.TimeoutExpired("rtk", 15), subprocess.CalledProcessError(1, "rtk")):
@@ -75,14 +94,18 @@ class Regressao(unittest.TestCase):
     def test_nao_sobrescrever_amostra(self):
         arquivo = self.pasta / "amostra-000.md"
         arquivo.write_bytes(b"existente")
-        with patch("medir.shutil.which", return_value="teste"), self.assertRaises(ValueError):
+        with patch("laboratorio.medir.shutil.which", return_value="teste"), self.assertRaises(ValueError):
             medir.comparar(1, self.pasta)
         self.assertEqual(arquivo.read_bytes(), b"existente")
 
     def test_limites_cli(self):
         for campo, valor in [("--arquivos", "0"), ("--arquivos", "1001"),
                              ("--preco-milhao", "nan"), ("--preco-milhao", "-1")]:
-            resposta = self.cli("medir.py", "--saida", "medicao", campo, valor)
+            resposta = subprocess.run(
+                [sys.executable, "-B", "-S", "-m", "laboratorio.medir",
+                 "--saida", str(self.pasta / "medicao"), campo, valor],
+                cwd=BASE, capture_output=True, text=True, timeout=15)
+            self.assertIn("tarifa finita", resposta.stderr)
             self.assertEqual(resposta.returncode, 2)
             self.assertFalse((self.pasta / "medicao").exists())
 
@@ -90,9 +113,9 @@ class Regressao(unittest.TestCase):
         falso = SimpleNamespace(__version__="teste",
                                 get_encoding=lambda _: SimpleNamespace(encode_ordinary=list))
         with patch.dict(sys.modules, tiktoken=falso), \
-                patch("medir.shutil.which", return_value="teste"), \
-                patch("medir.recuperar", side_effect=subprocess.TimeoutExpired("rtk", 15)), \
-                patch("medir.executar", side_effect=["amostra-000.md\n", "corte\n",
+                patch("laboratorio.medir.shutil.which", return_value="teste"), \
+                patch("laboratorio.medir.recuperar", side_effect=subprocess.TimeoutExpired("rtk", 15)), \
+                patch("laboratorio.medir.executar", side_effect=["amostra-000.md\n", "corte\n",
                                                      "amostra-000.md\n", "rtk teste"]):
             rel, textos = medir.comparar(1, self.pasta)
         self.assertIn("erro", rel)

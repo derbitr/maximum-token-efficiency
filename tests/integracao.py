@@ -57,7 +57,7 @@ class Integracao(unittest.TestCase):
         self.assertEqual(self.executar("git", "status", "--porcelain"), estado)
 
     def test_eventos_codex(self):
-        casos = Path(__file__).resolve().parent / "resultados" / "propostas.json"
+        casos = Path(__file__).resolve().parents[1] / "resultados" / "propostas.json"
         for caso in json.loads(casos.read_text(encoding="utf-8")):
             with self.subTest(comando=caso["entrada"]):
                 evento = dict(session_id="teste", cwd=str(self.pasta),

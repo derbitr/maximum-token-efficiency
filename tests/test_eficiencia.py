@@ -5,9 +5,9 @@ import subprocess
 import sys
 import unittest
 
-from comparar import ler, validar
+from laboratorio.comparar import ler, validar
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 
 
 class Eficiencia(unittest.TestCase):

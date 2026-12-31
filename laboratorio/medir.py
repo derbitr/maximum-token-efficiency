@@ -7,7 +7,7 @@ import re
 import tempfile
 from pathlib import Path
 
-from verificar import inventario, documento, ROTAS
+from laboratorio.verificar import inventario, documento, ROTAS
 from contexto import executar, recuperar, nomes, trechos
 
 

@@ -2,6 +2,30 @@
 
 [Início](../README.md) · [Exemplo de leitura](caso-93.md) · [Laboratório](laboratorio.md) · [Integração JSON](contratos.md)
 
+## Quais arquivos preciso copiar?
+
+| O que você quer fazer | Arquivos necessários | Dependências |
+|---|---|---|
+| Orientar um agente | [V1](../skills/eficiencia-de-tokens/SKILL.md) **ou** [V2 revisada](../experimento/confirmacao/candidata.md) | Um cliente que aceite instruções |
+| Listar nomes, buscar trechos ou filtrar eventos | [contexto.py](../contexto.py) e [dados_json.py](../dados_json.py) juntos | Python 3.10 ou superior, biblioteca padrão |
+| Propor comandos em JSON | [adaptador.py](../adaptador.py) e [dados_json.py](../dados_json.py) juntos | Python 3.10 ou superior. Só o modo `--codex` consulta o hook do RTK |
+| Consultar a amostra com `contexto.py demo` | Os dois arquivos de leitura e [resultados/medidas.json](../resultados/medidas.json) no caminho original | Python, sem rede |
+| Usar `triagem` ou conferir a recuperação do RTK | Os dois arquivos de leitura e o executável RTK no PATH | `conferir` usa JSONL se o RTK falhar. `triagem` exige o executável |
+| Explorar os painéis | Abra o HTML escolhido no navegador | Os dados estão embutidos. Mantenha a pasta inteira para seguir os links locais |
+| Reproduzir ou auditar o estudo | Extraia o pacote completo | Consulte [o laboratório](laboratorio.md) para as dependências de cada etapa |
+
+Para testar os dois arquivos de leitura em uma pasta vazia, coloque-os lado a lado e execute `python3 -B -S contexto.py nomes .`. A saída deve ter uma linha para cada arquivo. Ler nomes completos resolve perguntas sobre presença. Para saber tamanho ou permissões, preserve os metadados da fonte.
+
+### Como o projeto está organizado
+
+- A raiz contém dois comandos de uso geral e o leitor JSON compartilhado. O leitor rejeita chaves duplicadas e valores numéricos inválidos.
+- `skills/` contém a única skill ativa. As candidatas em `experimento/` e os três textos de `docs/historico/` registram as versões comparadas. Substituir essas cópias altera a reprodução histórica.
+- `exemplos/` serve para praticar. `resultados/` guarda medições do terminal. `experimento/` contém também os gabaritos, sessões e o executor opcional do Harness.
+- `laboratorio/` reúne oito módulos de auditoria e coleta. Execute-os da raiz com `python3 -m laboratorio.NOME`, sem a extensão `.py`. Por exemplo, o antigo `python3 comparar.py` agora é `python3 -m laboratorio.comparar`.
+- `tests/` contém a suíte offline e o ensaio separado com RTK instalado. `.github/workflows/testes.yml` chama apenas a parte offline no GitHub.
+- `midia/` contém o gráfico, a capa e o vídeo. O vídeo demonstra somente a recuperação dos nomes.
+- [requirements.txt](../requirements.txt) fixa o tokenizador para medições. Os exemplos de uso geral e a auditoria offline dispensam instalação de pacotes.
+
 ## Quero usar a skill no meu agente
 
 Uma skill é um conjunto de instruções que orienta as escolhas do agente. O código e o binário RTK são opcionais para experimentar as instruções.
@@ -51,17 +75,17 @@ O primeiro recorte termina na linha 4. O segundo inclui as linhas 11 e 12. O scr
 Use Python 3.10 ou superior. No Windows, substitua `python3` por `py -3` se necessário. Comandos na raiz do projeto, sem rede, chaves de API ou RTK.
 
 ```bash
-python3 -B -S verificar.py
-python3 -B -S comparar.py
-python3 -B -S auditar_agentes.py
-python3 -B -S avaliar_v2.py
+python3 -B -S -m laboratorio.verificar
+python3 -B -S -m laboratorio.comparar
+python3 -B -S -m laboratorio.auditar_agentes
+python3 -B -S -m laboratorio.avaliar_v2
 python3 -B -S -m unittest -q
 ```
 
-- `verificar.py` confere a demonstração de nomes. Procure `Amostra consistente`.
-- `comparar.py` valida as 11 rotas salvas. Apenas `so_resumo` aparece como parcial.
-- `auditar_agentes.py` confere as oito sessões do [primeiro piloto](agentes.md).
-- `avaliar_v2.py` reconstrói os pedidos das [36 sessões seguintes](v2.md). A saída `Critério de preferência atendido? False` é esperada nas duas rodadas. Significa que a candidata não superou os dois controles em todos os critérios.
+- `laboratorio/verificar.py` confere a demonstração de nomes. Procure `Amostra consistente`.
+- `laboratorio/comparar.py` valida as 11 rotas salvas. Apenas `so_resumo` aparece como parcial.
+- `laboratorio/auditar_agentes.py` confere as oito sessões do [primeiro piloto](agentes.md).
+- `laboratorio/avaliar_v2.py` reconstrói os pedidos das [36 sessões seguintes](v2.md). A saída `Critério de preferência atendido? False` é esperada nas duas rodadas. Significa que a candidata não superou os dois controles em todos os critérios.
 - Os testes devem terminar com `OK`. Os avisos de recuperação simulada fazem parte dos testes.
 
 Esses comandos auditam os registros salvos. Para obter dados novos do terminal ou recontar os textos com o tokenizador, siga o [laboratório](laboratorio.md). Para integrar os scripts a outro agente, consulte o [contrato de entrada, saída e erros](contratos.md).

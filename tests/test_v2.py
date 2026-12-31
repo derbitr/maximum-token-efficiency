@@ -5,8 +5,8 @@ from itertools import groupby
 import json
 import unittest
 
-from avaliar_v2 import BASE, HASHES, arquivos, painel, preferir_v2, resumo, revisar
-from auditar_agentes import avaliar
+from laboratorio.avaliar_v2 import BASE, HASHES, arquivos, painel, preferir_v2, resumo, revisar
+from laboratorio.auditar_agentes import avaliar
 
 
 class ComparacaoV2(unittest.TestCase):
@@ -74,6 +74,13 @@ class ComparacaoV2(unittest.TestCase):
         vazia = [v for v in linhas if v["leituras"]==0]
         self.assertEqual(len(vazia),1)
         self.assertEqual((vazia[0]["contrato"],vazia[0]["total"]),(0,941))
+
+    def test_resposta_final_invalida(self):
+        p, g, sessoes, candidata = arquivos("confirmacao")
+        for valor in (None, [], 0, "liberar"):
+            sessoes[0]["chamadas"][-1]["resposta"] = json.dumps({"final": valor})
+            r = revisar(p, g, sessoes, candidata)[0]
+            self.assertEqual((r["contrato"], r["conteudo"], r["decisao"]), (0, 0, 0))
 
     def test_painel(self):
         html = (BASE.parent/"agentes.html").read_text(encoding="utf-8")

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from contexto import eventos
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 
 
 class Eventos(unittest.TestCase):

@@ -54,10 +54,10 @@ Usei a [tarifa pública do modelo 1214](https://router.open-design.ai/models/dee
 Na raiz do projeto, com Python 3.10 ou superior, execute os dois comandos.
 
 ```bash
-python3 -B -S auditar_agentes.py
-python3 -B -S -m unittest test_agentes -v
+python3 -B -S -m laboratorio.auditar_agentes
+python3 -B -S -m unittest tests.test_agentes -v
 ```
 
-O [auditor](../auditar_agentes.py) recompõe cada pedido, confere o hash do corpo enviado, a ordem dos pares, os totais de tokens e as respostas contra o gabarito. Use o [protocolo com as fontes](../experimento/autonomia/protocolo.json) e as [sessões sanitizadas](../experimento/autonomia/sessoes.json) para inspecionar as escolhas. Os arquivos registram contagens e respostas, sem credenciais, identificadores pessoais ou raciocínio privado. O auditor verifica a consistência local dos registros. Ele não autentica o extrato do serviço.
+O [auditor](../laboratorio/auditar_agentes.py) recompõe cada pedido, confere o hash do corpo enviado, a ordem dos pares, os totais de tokens e as respostas contra o gabarito. Use o [protocolo com as fontes](../experimento/autonomia/protocolo.json) e as [sessões sanitizadas](../experimento/autonomia/sessoes.json) para inspecionar as escolhas. Os arquivos registram contagens e respostas, sem credenciais, identificadores pessoais ou raciocínio privado. O auditor verifica a consistência local dos registros. Ele não autentica o extrato do serviço.
 
 Houve uma tentativa por condição em cada cenário. Os casos foram preparados pelo autor e são variações da mesma família. A ordem de execução, o cache e a variação natural do modelo podem afetar o resultado. A continuação compara [duas revisões da skill em 36 sessões novas](v2.md).

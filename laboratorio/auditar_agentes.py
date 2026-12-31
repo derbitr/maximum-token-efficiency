@@ -6,7 +6,7 @@ from pathlib import Path
 
 from dados_json import ler_json
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 PASTA = BASE / "experimento/autonomia"
 CAMPOS = ("entrada", "cache", "saida", "total", "chamadas", "leituras", "conteudo", "contrato")
 HASHES = {

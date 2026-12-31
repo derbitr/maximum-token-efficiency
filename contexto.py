@@ -17,7 +17,11 @@ def executar(args, pasta):
     p = subprocess.run(args, cwd=pasta, capture_output=True, timeout=15,
                        env=dict(os.environ, LC_ALL="C", NO_COLOR="1"))
     if p.stderr:
-        sys.stderr.buffer.write(p.stderr)
+        buffer = getattr(sys.stderr, "buffer", None)
+        if buffer is None:
+            sys.stderr.write(p.stderr.decode("utf-8", errors="replace"))
+        else:
+            buffer.write(p.stderr)
     p.check_returncode()
     return p.stdout.decode("utf-8", errors="strict")
 
@@ -52,6 +56,9 @@ def conferir(pasta):
         print(motivo, "Usando o inventário JSONL.", file=sys.stderr)
         return _jsonl(esperados)
 
+    if not esperados:
+        conferir_estabilidade()
+        return ""
     if any(not re.fullmatch(r"[a-zA-Z0-9_.-]+", nome) for nome in esperados):
         return alternativa("Nomes especiais.")
     try:
@@ -77,7 +84,7 @@ def conferir(pasta):
         linhas.extend(complemento)
     vistos = [re.fullmatch(r"[0-7]{3,4}  ([a-zA-Z0-9_.-]+)  \d+B", linha)
               for linha in linhas]
-    if (esperados and len(vistos) == len(esperados)
+    if (len(vistos) == len(esperados)
             and {m[1] for m in vistos if m} == esperados):
         return resumo + ("\n" if extra and not resumo.endswith("\n") else "") + extra
     print("Formato ou cobertura incertos. Retornando só nomes em JSONL.", file=sys.stderr)

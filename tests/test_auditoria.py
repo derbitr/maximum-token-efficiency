@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from comparar import ler, validar
+from laboratorio.comparar import ler, validar
 
 
 class Evidencia(unittest.TestCase):
@@ -83,7 +83,7 @@ class Evidencia(unittest.TestCase):
             self.assertIn("7  C",valor)
 
     def test_pico_separado_da_saida(self):
-        from medir_leitura import comparar
+        from laboratorio.medir_leitura import comparar
         resultado = comparar(500)
         self.assertTrue(resultado["saida_igual"])
         self.assertEqual(resultado["linhas_de_saida"],10)
@@ -92,7 +92,7 @@ class Evidencia(unittest.TestCase):
     def test_ensaio_publicado(self):
         from pathlib import Path
         captura = ler("leitura.json")
-        guia = (Path(__file__).resolve().parent/"docs/contratos.md").read_text(encoding="utf-8")
+        guia = (Path(__file__).resolve().parents[1]/"docs/contratos.md").read_text(encoding="utf-8")
         self.assertEqual(captura["linhas"],100000)
         self.assertTrue(captura["saida_igual"])
         for n in captura["pico_python_bytes"].values():

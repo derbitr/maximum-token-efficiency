@@ -2,7 +2,7 @@
 from decimal import Decimal
 import unittest
 
-from auditar_agentes import auditar, avaliar, conferir, custo, ler, somar
+from laboratorio.auditar_agentes import auditar, avaliar, conferir, custo, ler, somar
 
 
 class Agentes(unittest.TestCase):

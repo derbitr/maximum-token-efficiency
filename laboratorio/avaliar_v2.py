@@ -2,10 +2,10 @@
 from hashlib import sha256
 from itertools import permutations
 from pathlib import Path
-from auditar_agentes import auditar, custo, exigir, somar
+from laboratorio.auditar_agentes import auditar, custo, exigir, somar
 from dados_json import ler_json
 
-BASE = Path(__file__).resolve().parent / "experimento"
+BASE = Path(__file__).resolve().parents[1] / "experimento"
 MODOS = ("sem", "v1", "v2")
 HASHES = {
     "v2": (
@@ -37,6 +37,8 @@ def revisar(p, g, sessoes, candidata):
         alvo = g[s["caso"]]
         resposta = ler_json(s["chamadas"][-1]["resposta"])
         dados = resposta.get("final", resposta)
+        if not isinstance(dados, dict):
+            dados = {}
         decisao = dados.get("politica")
         if isinstance(decisao,dict):
             decisao = decisao.get("decisao")

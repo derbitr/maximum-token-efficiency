@@ -79,7 +79,7 @@ def verificar(raiz, enc=None):
     links += re.findall(r"\]\(([^)]+)\)", guia)
     for link in links:
         if not link.startswith(("https://", "#")):
-            destino = (raiz / link).resolve()
+            destino = (raiz / link.partition("#")[0]).resolve()
             exigir(destino.is_relative_to(raiz.resolve()) and destino.is_file(), link)
     exigir(set(re.findall(r'data-key="([^"]+)"', pagina)) == set(m)-{"recall"}, "botões")
     for k, rotulo in [("ls", "ls -la"), ("rtk", "rtk ls -la"),
@@ -102,7 +102,7 @@ if __name__ == "__main__":
             cli.error("Para recontar tokens, instale requirements.txt.")
         enc = tiktoken.get_encoding("o200k_base")
     try:
-        verificar(Path(__file__).resolve().parent, enc)
+        verificar(Path(__file__).resolve().parents[1], enc)
     except (OSError, ValueError, KeyError, TypeError, ZeroDivisionError) as erro:
         cli.error(str(erro))
     print("Amostra consistente. 75 nomes, 7 tamanhos e demonstração conferidos.")

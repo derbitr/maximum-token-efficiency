@@ -26,4 +26,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -B -S -m unittest -v
-      - run: python -B -S verificar.py
+      - run: python -B -S -m laboratorio.verificar

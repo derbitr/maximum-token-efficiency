@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-VIDEO = Path(__file__).resolve().parent / "midia" / "RTK-75-arquivos.mp4"
+VIDEO = Path(__file__).resolve().parents[1] / "midia" / "RTK-75-arquivos.mp4"
 
 
 def exigir(ok, mensagem):

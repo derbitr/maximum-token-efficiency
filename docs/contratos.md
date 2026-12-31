@@ -1,6 +1,6 @@
 # Integrar o adaptador e conferir o resultado
 
-[Guia de uso](uso.md) · [Início](../README.md) · [Adaptador](../adaptador.py) · [Rotas de leitura](../contexto.py) · [Testes do guia](../test_contrato.py)
+[Guia de uso](uso.md) · [Início](../README.md) · [Adaptador](../adaptador.py) · [Rotas de leitura](../contexto.py) · [Testes do guia](../tests/test_contrato.py)
 
 ## Onde termina a responsabilidade do adaptador
 
@@ -41,7 +41,7 @@ Os testes executam o adaptador com o texto de cada campo `entrada` abaixo. O cam
 
 A busca literal lê o arquivo linha a linha e guarda a margem anterior e as linhas selecionadas. Janelas sobrepostas se unem. As comparações ignoram caixa e aceitam composições Unicode equivalentes. A saída conserva os caracteres originais e a posição das linhas. Se você exigir dois termos com `--tambem` e faltar um deles, o programa para sem imprimir uma resposta parcial.
 
-Na raiz do pacote, rode `python3 -B -S medir_leitura.py`. O ensaio cria 100 mil linhas e procura duas ocorrências afastadas. Na [execução registrada](../resultados/leitura.json), o pico de alocações do Python ficou em 14.389.325 bytes ao materializar o texto e separá-lo em linhas, contra 26.610 bytes na leitura progressiva. Os dois caminhos entregaram as mesmas dez linhas. A medida usa `tracemalloc` e varia por máquina e versão. Não representa memória total do processo, tempo de execução ou custo de uma IA. Quando quase todas as linhas correspondem à busca, o próprio resultado pode crescer até o tamanho do documento.
+Na raiz do pacote, rode `python3 -B -S -m laboratorio.medir_leitura`. O ensaio cria 100 mil linhas e procura duas ocorrências afastadas. Na [execução registrada](../resultados/leitura.json), o pico de alocações do Python ficou em 14.389.325 bytes ao materializar o texto e separá-lo em linhas, contra 26.610 bytes na leitura progressiva. Os dois caminhos entregaram as mesmas dez linhas. A medida usa `tracemalloc` e varia por máquina e versão. Não representa memória total do processo, tempo de execução ou custo de uma IA. Quando quase todas as linhas correspondem à busca, o próprio resultado pode crescer até o tamanho do documento.
 
 ## Eventos com precisão decimal
 
@@ -53,4 +53,4 @@ Cada linha precisa ter um `id` textual preenchido. Chaves repetidas e valores fo
 
 ## Conferência offline
 
-Na raiz extraída, rode `python3 -B -S -m unittest test_contrato -v`. O teste lê os exemplos deste guia, executa cada um em processo separado, verifica os links locais e testa a preservação dos decimais. Para conferir a amostra de 75 arquivos use `python3 verificar.py`. Veja [como repetir a medição](laboratorio.md#repetir-o-teste) para obter os pré-requisitos da contagem de tokens.
+Na raiz extraída, rode `python3 -B -S -m unittest tests.test_contrato -v`. O teste lê os exemplos deste guia, executa cada um em processo separado, verifica os links locais e testa a preservação dos decimais. Para conferir a amostra de 75 arquivos use `python3 -m laboratorio.verificar`. Veja [como repetir a medição](laboratorio.md#repetir-o-teste) para obter os pré-requisitos da contagem de tokens.

@@ -31,6 +31,8 @@ Comecei pelo [RTK](https://github.com/rtk-ai/rtk), uma ferramenta externa que re
 
 Implementei a conferência dos nomes, a busca de trechos com exceções e o filtro de estados por processo em [Python](contexto.py). Depois reuni os critérios de leitura, parada e passagem de contexto em uma skill de Markdown. Ela pode ser usada sem o RTK.
 
+**Quer usar só a skill?** Copie o Markdown da versão escolhida. Python, RTK e os painéis são opcionais. Para usar os scripts, veja [quais arquivos levar](docs/uso.md#quais-arquivos-preciso-copiar).
+
 ## Qual versão eu usaria?
 
 **Para uma revisão com vários campos obrigatórios, eu começaria pela [V2 revisada](experimento/confirmacao/candidata.md).** Ela foi a única que entregou os seis casos completos nesta rodada. A [V1](skills/eficiencia-de-tokens/SKILL.md) continua como padrão do pacote e teve o menor consumo total. Em uma das sessões, a V1 devolveu um objeto vazio e falhou antes de consultar os dados.
@@ -56,7 +58,7 @@ Em um ensaio separado, fixei os comandos e contei apenas o texto que a ferrament
 | 120 eventos | 1.560 | 1.560 | 120 |
 | **Total** | **10.607** | **9.682** | **1.140** |
 
-A redução de **89,25%** vale para esses retornos. Só a seleção dos trechos retirou 7.102 tokens. Um controle com comandos nativos ajustados ao formato chegou a 710 tokens. [Veja por que a ordem dos campos importa](docs/harness.md).
+A redução de **89,25%** vale para esses retornos. Só a seleção dos trechos retirou 7.102 tokens. Na mesma amostra, usar `ls -1A` com os scripts de trechos e eventos chegou a **673 tokens**. Um controle com comandos nativos ajustados ao formato chegou a 710. Se só preciso de nomes simples, prefiro a primeira opção. O caminho com RTK mostra como conferir uma listagem já resumida. [Veja por que a ordem dos campos importa](docs/harness.md).
 
 <details>
 <summary><strong>O que muda se eu incluir os comandos e as instruções?</strong></summary>
@@ -93,7 +95,7 @@ A comparação principal é `(1 − 917 / 1.844) × 100 = 50,27%` menos tokens d
 
 ```bash
 python3 -B -S contexto.py demo
-python3 -B -S avaliar_v2.py
+python3 -B -S -m laboratorio.avaliar_v2
 ```
 
 [Guia de leitura e testes](docs/uso.md) · [Reproduzir as medições](docs/laboratorio.md) · [Fluxo de testes do GitHub](.github/workflows/testes.yml)
