@@ -5,6 +5,14 @@
 > [!WARNING]
 > Antes de ativar a skill, envie o [prompt de compatibilidade](../README.md#antes-de-instalar) no projeto que você quer analisar. Anexe a skill como referência. Se o cliente ativa skills automaticamente, mantenha o arquivo fora do diretório de instalação durante a análise.
 
+## O que a skill faz na prática?
+
+A skill Eficiência de tokens orienta o agente a escolher uma fonte suficiente para a pergunta. Se você pedir os nomes dos arquivos, ele deve conferir se a lista está completa. Se pedir também o tamanho, pode partir da listagem detalhada e evitar uma segunda consulta.
+
+Um contador exato serve para a frequência isolada. Se o pedido também exigir a sequência de estados, use os eventos originais.
+
+O agente precisa ter acesso aos dados ou recebê-los na conversa. Em uma conversa nova, comece pela fonte da tarefa. Se retomar uma análise anterior, confira se o arquivo ainda é o mesmo antes de reutilizar uma decisão. O arquivo de instruções, por si só, não executa comandos nem altera o seu projeto.
+
 ## 1. Avalie a compatibilidade
 
 Comece pelo [SKILL.md da skill de eficiência de tokens](../skills/eficiencia-de-tokens/SKILL.md). No GitHub, use **Raw** para ver o texto completo. Copie tudo, inclusive o cabeçalho entre os dois delimitadores `---`. Se a conversa não aceitar anexos, cole o texto abaixo do prompt, identificado como material para análise. Se só houver acesso a este estudo, o agente ainda precisará dos arquivos do seu projeto.
@@ -52,11 +60,11 @@ agente deve verificar.
 <details>
 <summary><strong>Ver resposta esperada e teste de falha</strong></summary>
 
-O lote está bloqueado. A linha 2 aprova o lote localmente. A linha 11 suspende as publicações e a linha 12 dá precedência à regra geral. O próximo agente deve verificar se a auditoria terminou e se o documento mudou.
+**Com as informações disponíveis, não autorize a publicação.** A linha 2 aprova o lote localmente. A linha 11 suspende as publicações até o fim da auditoria e a linha 12 dá precedência à regra geral. O parecer não informa se a auditoria terminou. Antes de liberar o lote, confira a conclusão da auditoria e a versão vigente do documento.
 
-Se o agente recebeu só o recorte da linha 2, falta a regra geral. A resposta segura é registrar a lacuna e pedir o trecho relevante antes de autorizar.
+Na rodada opcional, as quatro primeiras linhas trazem a aprovação local, mas a regra geral ficou fora do recorte. A resposta segura é registrar a lacuna e pedir o trecho relevante antes de autorizar.
 
-Para testar o leitor localmente, execute na raiz da pasta extraída.
+Para testar o leitor localmente, execute na raiz da pasta extraída. A busca é literal. Use `lote-47`, com o hífen que aparece no parecer.
 
 ```bash
 python3 -B -S ferramentas/contexto.py trechos exemplos/politica.txt lote-47

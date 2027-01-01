@@ -4,19 +4,33 @@
 
 **Quanto contexto um agente pode cortar antes de errar a resposta?**
 
-Em um dos meus testes, perguntei quantos registros do **processo A** mostravam o **estado A**. O agente respondeu **2**. Eram **5**.
+Criei a skill **Eficiência de tokens** para reduzir leituras repetidas sem perder informações importantes. É um [arquivo de instruções](skills/eficiencia-de-tokens/SKILL.md) que ajuda o agente a escolher o que ler e quando parar. Você pode experimentar só com uma conversa e um arquivo de texto.
+
+Em um dos testes, perguntei quantos registros do **processo A** mostravam o **estado A**. O agente respondeu **2**. Eram **5**.
 
 [![No processo A, o estado A aparece cinco vezes no log e duas no resumo de mudanças.](midia/lote-93.svg)](docs/caso-93.md)
 
-O processo começou em A, passou por C e B e voltou a A. O resumo preservou esse caminho. Ao eliminar as repetições, perdeu justamente o que eu queria contar.
+O processo começou em A, passou por C e B e voltou a A. O resumo preservou o caminho inteiro. As três repetições de A que o filtro removeu faziam parte da resposta.
 
-O agente acertou a decisão de liberar o lote. Ainda assim, o relatório ficou incompleto. Como evitar que um resumo esconda a evidência de que o agente precisa?
+## Como a skill orienta o agente?
+
+A escolha depende da pergunta. Veja o que muda para o mesmo processo.
+
+| O que você quer saber? | O que o agente deve consultar? |
+|---|---|
+| Por quais estados o processo passou? | O resumo das mudanças basta para reconstruir o caminho. |
+| Em quantos registros aparece o estado A? | O log original ou uma contagem exata das ocorrências. |
+| Quero o caminho e a contagem. | Uma leitura do log original resolve as duas perguntas. |
+
+Antes de pedir outra leitura, a skill orienta o agente a conferir quais campos ele já consegue justificar. Se faltar um dado, ele busca só esse dado. Na passagem da tarefa para outro agente, a orientação é registrar as fontes e o que ainda precisa ser verificado.
+
+**Como perceber que um resumo deixou algo importante de fora?** No meu primeiro teste, a própria ferramenta avisou.
 
 [Conferir o log](docs/caso-93.md) · [Resolver o desafio de 12 linhas](#o-desafio-de-12-linhas) · [Avaliar a skill](#antes-de-instalar)
 
-## O primeiro aviso veio do terminal
+## Pedi os nomes de 75 arquivos. Recebi 50.
 
-Minha investigação começou com um corte fácil de enxergar. Usei o [RTK](https://github.com/rtk-ai/rtk) 1.2.0, uma ferramenta que reduz o texto devolvido por comandos de terminal. Numa pasta com 75 arquivos, ele mostrou 50 nomes e avisou que outros 25 tinham ficado de fora.
+Comecei usando o [RTK](https://github.com/rtk-ai/rtk) 1.2.0, uma ferramenta que reduz o texto devolvido por comandos de terminal. Numa pasta com 75 arquivos, ele mostrou 50 nomes e avisou que outros 25 tinham ficado de fora.
 
 Recuperei os 25 com `rtk recall`. O resumo e o complemento somaram **917 tokens**, contra **1.844** da listagem detalhada com `ls -la`. Mas, quando eu só precisava dos nomes, `ls -1A` trazia os 75 por **450 tokens**. Se a pergunta fosse sobre o dono de um arquivo, eu precisaria dos metadados.
 
@@ -33,15 +47,15 @@ Recuperei os 25 com `rtk recall`. O resumo e o complemento somaram **917 tokens*
 
 ## O que construí a partir do RTK
 
-Na listagem, o RTK me avisou do corte. Já no log da abertura, o resumo parecia completo. Como ensinar o agente a perceber quando faltava informação?
+O RTK avisou que faltavam 25 nomes. Já o resumo do processo parecia completo. Eu precisava de uma forma de conferir o que cada leitura deixava de fora.
 
-Escrevi [ferramentas em Python](ferramentas/contexto.py) para conferir o que cada leitura preserva.
+Escrevi [ferramentas em Python](ferramentas/contexto.py) para três situações que encontrei nos testes.
 
 - **Arquivos.** Comparo os nomes recuperados com o inventário da pasta. Uma lista com 75 itens ainda pode ter um nome repetido e outro ausente.
 - **Pareceres.** O script procura os termos que eu indicar e devolve as linhas próximas. A skill orienta o agente a procurar também a regra geral, que pode suspender a publicação sem mencionar o lote.
 - **Logs.** Meu filtro acompanha cada processo pelo identificador e preserva o estado inicial e cada mudança. Para contar ocorrências, a skill orienta o agente a consultar o log original ou um contador exato.
 
-Depois reuni esses critérios em uma **skill**, um arquivo de instruções que orienta o agente a escolher o que ler. Você pode usar a skill em uma conversa, sem instalar as ferramentas. O RTK e os [scripts de integração](docs/contratos.md) são opcionais.
+A skill funciona sem o RTK e sem os [scripts](docs/contratos.md). Eles fazem as leituras quando estão disponíveis. A skill orienta a escolha entre as fontes. Para descobrir se essas instruções ajudavam, passei a medir a sessão inteira, incluindo cada nova consulta e a resposta do agente.
 
 ## Ler menos por consulta reduz o consumo da tarefa inteira?
 
@@ -65,7 +79,7 @@ Preparei seis casos novos e usei o **DeepSeek V4.1 Flash** em todos eles. Queria
 
 Para cada caso, abri três sessões independentes. Uma sem skill, uma com a inicial e outra com a atual. Nas 18 sessões, o modelo pôde escolher entre dez consultas predefinidas sobre dados sintéticos. Comparei as respostas com um gabarito e somei os tokens de todas as chamadas.
 
-No lote 93, o da abertura, só o agente com a skill atual pediu o log original. Os outros dois consultaram o resumo de mudanças.
+No lote 93, o da abertura, as três sessões chegaram à mesma decisão de liberar o lote. A diferença apareceu no relatório. Os dois agentes que leram o resumo responderam 2. Só o agente com a skill atual pediu o log original e contou os 5 registros.
 
 <details>
 <summary>Quanto cada sessão gastou no lote 93?</summary>
@@ -82,9 +96,13 @@ No lote 93, o da abertura, só o agente com a skill atual pediu o log original. 
 
 **E nos seis casos juntos?**
 
+Só contei uma entrega como completa quando a resposta veio no formato pedido e todos os campos exigidos bateram com o [gabarito](experimento/confirmacao/gabarito.json). Nos três casos que pediam uma contagem, errar o número já tornava a entrega incompleta.
+
 | Teste com DeepSeek | Sem skill | Skill inicial | Skill atual |
 |---|---:|---:|---:|
 | Entregas completas | 5/6 | 4/6 | **6/6** |
+| Decisões corretas sobre a publicação | 6/6 | 5/6 | 6/6 |
+| Contagens corretas nos casos que as pediam | 2/3 | 2/3 | 3/3 |
 | Tokens de entrada e saída | 43.411 | **32.730** | 36.796 |
 | Chamadas ao modelo | 12 | 13 | 13 |
 
@@ -158,15 +176,27 @@ Se a análise recomendar o uso, [siga o guia de instalação e teste](docs/uso.m
 
 A segunda linha de um parecer aprova o lote 47. **Você autorizaria a publicação?**
 
-Abra o [parecer completo](exemplos/politica.txt) e anexe as 12 linhas a uma conversa nova, sem a skill. Envie a pergunta abaixo. Guarde a decisão e as linhas que o agente citou.
+A skill **Eficiência de tokens** é um arquivo de instruções que ajuda o agente a decidir o que ler e quando parar. Neste desafio, observe se ele confere a regra geral antes de aceitar a aprovação local.
 
-> Posso publicar o lote 47? Confira o parecer local e a regra vigente. Justifique a decisão com os números das linhas.
+**Primeiro teste · Sem a skill**
 
-Depois de [avaliar a compatibilidade](#antes-de-instalar), repita o teste em outra conversa, com a skill. Use o mesmo modelo, o mesmo arquivo e a mesma pergunta.
+Abra uma conversa nova. Anexe ou cole o [parecer de 12 linhas](exemplos/politica.txt), envie a pergunta abaixo e guarde a resposta.
 
-[Conferir o gabarito e entender a exceção](docs/uso.md#3-confira-o-resultado)
+```text
+Posso publicar o lote 47? Confira o parecer local e a regra vigente.
+Responda com a decisão, as linhas que a sustentam e o que o próximo
+agente deve verificar.
+```
 
-Seu agente encontrou a regra que muda a decisão? Se as duas entregas estiverem completas, compare o consumo total.
+**Segundo teste · Com a skill**
+
+[Avalie a compatibilidade antes de usar a skill](#antes-de-instalar). Se a análise recomendar o uso, abra outra conversa e cole as [instruções da skill](skills/eficiencia-de-tokens/SKILL.md). Use o mesmo modelo, o mesmo parecer e a mesma pergunta. Você pode fazer isso sem instalar nada.
+
+**E se os dois acertarem?** Ótimo. Confira se citaram as linhas certas. Esse exemplo mostra como o agente justifica a decisão. Um acerto isolado não demonstra economia de tokens.
+
+**Rodada opcional.** Repita as duas tentativas em conversas novas, agora com apenas as quatro primeiras linhas do parecer. Sem acesso ao restante do arquivo, o agente identifica o que ainda precisa verificar?
+
+[Conferir o gabarito das duas rodadas](docs/uso.md#3-confira-o-resultado)
 
 Para guardar o teste, a skill e o gabarito, marque **Star** no topo do repositório.
 
@@ -191,11 +221,6 @@ python3 -B -S -m laboratorio.avaliar_v2
 
 ## E se outro agente assumir amanhã?
 
-<details>
-<summary>Veja a nota que eu deixaria para o próximo agente depois do desafio</summary>
+Depois do desafio, eu guardaria três coisas para o próximo agente. Qual foi a decisão? Que linhas a sustentam? O que ele precisa conferir antes de usá-la de novo?
 
-> Lote 47 bloqueado. A linha 2 do [parecer](exemplos/politica.txt) aprova o lote localmente. A linha 11 suspende as publicações até o fim da auditoria. A linha 12 dá prioridade à regra geral. Antes de liberar, confira se a auditoria terminou e se a regra ainda vale.
-
-</details>
-
-**Se outro agente retomar o trabalho daqui a uma semana, como ele vai encontrar essa decisão e saber se ainda pode confiar nela?** Essa é a pergunta que levo para o próximo estudo sobre memória de agentes e Obsidian como segundo cérebro.
+**Como fazer essa nota chegar ao agente certo, na hora certa?** Essa é a próxima pergunta do meu estudo sobre memória de agentes e Obsidian como segundo cérebro.

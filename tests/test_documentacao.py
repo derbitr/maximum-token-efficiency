@@ -77,6 +77,17 @@ class Documentacao(unittest.TestCase):
         self.assertIn("[licença MIT](LICENSE)", guia)
         self.assertTrue(ler("LICENSE").startswith("MIT License"))
 
+    def test_mesma_pergunta_no_desafio_e_no_guia(self):
+        desafio = ler("README.md").split("## O desafio de 12 linhas", 1)[1]
+        guia = ler("docs/uso.md").split("## 3. Confira o resultado", 1)[1]
+        def pergunta(texto):
+            return texto.split("```text", 1)[1].split("```", 1)[0].strip()
+
+        self.assertIn("lote 47", pergunta(desafio))
+        self.assertEqual(pergunta(desafio), pergunta(guia))
+        self.assertIn("#antes-de-instalar", desafio)
+        self.assertIn("skills/eficiencia-de-tokens/SKILL.md", desafio)
+
     def test_demonstracao_no_readme(self):
         guia = ler("README.md")
         self.assertIn('src="midia/lua.svg"', guia)
@@ -95,6 +106,8 @@ class Documentacao(unittest.TestCase):
         modos = ("sem", "v1", "v2")
         for titulo, chave, unidade in [
             ("Entregas completas", "contrato", "/6"),
+            ("Decisões corretas sobre a publicação", "decisao", "/6"),
+            ("Contagens corretas nos casos que as pediam", "contagens", "/3"),
             ("Tokens de entrada e saída", "total", ""),
             ("Chamadas ao modelo", "chamadas", ""),
         ]:
