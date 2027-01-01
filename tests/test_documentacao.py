@@ -56,6 +56,18 @@ class Documentacao(unittest.TestCase):
                 paragrafo = next(p for p in guia.split("\n\n") if referencia in p and "custo estimado" in p)
                 self.assertIn(trecho, paragrafo.replace("**", ""))
 
+    def test_tokens_por_entrega_completa(self):
+        from decimal import Decimal, ROUND_HALF_UP
+        totais = resumo(revisar(*arquivos("confirmacao")))
+        taxas = [Decimal(totais[m]["total"]) / totais[m]["contrato"]
+                 for m in ("sem", "v1", "v2")]
+        valores = [format(t.quantize(Decimal("1"), rounding=ROUND_HALF_UP), ",").replace(",", ".")
+                   for t in taxas]
+        guia = ler("README.md").replace("**", "")
+        self.assertIn("| Tokens, arredondados | " + " | ".join(valores) + " |", guia)
+        ganho = format(1 - taxas[2] / taxas[0], ".2%").replace(".", ",")
+        self.assertIn(ganho + " menos tokens por entrega completa que o agente sem skill", guia)
+
     def test_demonstracao_no_readme(self):
         guia = ler("README.md")
         self.assertIn('src="midia/lua.svg"', guia)

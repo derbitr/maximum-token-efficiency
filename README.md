@@ -86,9 +86,21 @@ No lote 93, o da abertura, só o agente com a skill atual pediu o log original. 
 | Tokens de entrada e saída | 43.411 | **32.730** | 36.796 |
 | Chamadas ao modelo | 12 | 13 | 13 |
 
-**Escolhi a skill atual para revisões que exigem todos os campos.** Foi a única a completar os seis casos. Frente ao agente sem skill, consumiu 15,24% menos tokens e o custo estimado caiu 3,80%.
+## Qual delas eu usaria em uma revisão real?
+
+**A skill inicial gastou menos. Mas, se eu precisava de seis revisões completas, o que faria com as duas que faltaram?**
+
+Meu critério é simples. Primeiro, confiro se todos os campos estão corretos. Depois, comparo o consumo. **Escolhi a skill atual porque foi a única a completar os seis casos.** Frente ao agente sem skill, consumiu 15,24% menos tokens e o custo estimado caiu 3,80%.
 
 Minha meta era também gastar menos que a skill inicial. Nesse ponto, fiquei aquém. A atual usou **12,42% mais tokens** e o custo estimado foi **36,23% maior**. Uma sessão com a skill inicial terminou antes de ler os dados. Mantive o consumo dessa tentativa e contei a resposta vazia como falha.
+
+**Quantos tokens gastei por entrega completa?** Depois do teste, dividi o consumo total de cada coluna, inclusive o das tentativas que falharam, pelo número de entregas completas.
+
+| Por entrega completa | Sem skill | Skill inicial | Skill atual |
+|---|---:|---:|---:|
+| Tokens, arredondados | 8.682 | 8.183 | **6.133** |
+
+Nessa amostra, a skill atual usou **29,37% menos tokens por entrega completa** que o agente sem skill. Calculei o percentual antes de arredondar os valores da tabela. Ela não mede o custo de refazer uma tarefa nem a economia na fatura.
 
 Fiz uma tentativa por condição em cada caso. Os casos e o formato da resposta mudaram entre as duas rodadas. A comparação acima vale para os seis casos finais. Os valores em dinheiro são estimativas, sem confirmação do débito.
 
@@ -140,7 +152,9 @@ Se a análise recomendar o uso, [siga o guia de instalação e teste](docs/uso.m
 
 **Experimente com um parecer de 12 linhas.** No [lote 47](exemplos/politica.txt), uma linha autoriza a publicação. Outra suspende a decisão. Peça ao agente que justifique se pode publicar. [Conferir a resposta esperada](docs/uso.md#3-confira-o-resultado)
 
-Se esse teste foi útil, marque **Star** no topo do repositório para guardar o estudo.
+**Seu agente encontrou a suspensão ou parou na primeira aprovação?** Repita o pedido em duas conversas novas, uma com a skill e outra sem ela. Confira se a decisão veio com as linhas que a justificam. Se as duas respostas estiverem completas, compare o consumo total.
+
+Quer repetir essa revisão no próximo projeto? Marque **Star** para guardar a skill, o teste e o gabarito no mesmo lugar.
 
 <details>
 <summary><strong>Como reproduzir os números do laboratório?</strong></summary>
