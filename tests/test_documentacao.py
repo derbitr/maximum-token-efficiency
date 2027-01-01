@@ -14,6 +14,25 @@ def ler(nome):
 
 
 class Documentacao(unittest.TestCase):
+    def test_desafios_no_navegador(self):
+        pagina = ler("docs/index.html")
+        self.assertLess(len(pagina.encode()), 16 * 1024)
+        self.assertNotRegex(pagina, r"(?i)\bsrc=|@import|fetch\(|https?://(?!github.com/|www.w3.org/)")
+        linhas = ler("exemplos/politica.txt").splitlines()
+        for numero in (1, 2, 3, 4, 10, 11, 12):
+            self.assertIn(f"<span>{numero:02}</span>{linhas[numero - 1]}<", pagina)
+        protocolo, _, _, _ = arquivos("confirmacao")
+        fontes = protocolo["casos"]["6"]["fontes"]
+        sequencias = re.findall(r'class="trace"[^>]*>(.*?)</div>', pagina)
+        self.assertEqual(len(sequencias), 2)
+        for chave, trecho in zip(("mudancas", "log"), sequencias):
+            registros = map(json.loads, fontes[chave].splitlines())
+            estados = [r["estado"] for r in registros if r["id"] == "A"]
+            self.assertEqual(re.findall(r"<b[^>]*>(.)</b>", trecho), estados)
+        totais = resumo(revisar(*arquivos("confirmacao")))
+        ganho = format(1 - totais["v2"]["total"] / totais["sem"]["total"], ".2%").replace(".", ",")
+        self.assertIn(ganho + " menos tokens", pagina)
+
     def test_log_e_figura(self):
         protocolo, gabaritos, _, _ = arquivos("confirmacao")
         original = ler("exemplos/lote-93.jsonl")

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Dois desafios de leitura para entender como um agente de IA escolhe o que ler e quando parar.">
+<title>O que ficou de fora? · Maximum Token Efficiency</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#0d1117;--paper:#151a21;--ink:#f4f6fa;--muted:#b2bac5;--rule:#353e4a;
+  --ice:#adcfff;--wash:#1f3046;--edge:#6f7d90;--mono:ui-monospace,Consolas,monospace;
+  --s:4px;--gap:16px;--radius:12px;
+  font:100%/1.55 system-ui,sans-serif;color:var(--ink);background:var(--bg)
+}
+@media(prefers-color-scheme:light){
+  :root{--bg:#f8fafc;--paper:white;--ink:#15191f;--muted:#48596b;--rule:#ccd4de;
+    --ice:#164e91;--wash:#e2efff;--edge:#68788b}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{max-width:820px;margin:auto;padding:0 clamp(16px,5vw,40px) 28px}
+header,nav,footer,.actions,.caption{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.caption{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--rule);font-size:.9rem}
+a{color:var(--ice);text-underline-offset:4px}
+header a,footer a{color:inherit;text-decoration:none}
+header a:hover,footer a:hover{text-decoration:underline}
+.intro{position:relative;padding:36px 0 24px}
+.intro svg{width:23%;position:absolute;top:12%;right:0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.9rem,5.4vw,2.85rem);line-height:1.08;letter-spacing:-.05em;max-width:78%}
+.intro p{max-width:74%;margin-top:12px;color:var(--muted)}
+nav{gap:24px;border-bottom:1px solid var(--rule)}
+button,.go{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--edge);
+  border-radius:8px;color:inherit;background:transparent;padding:10px 16px;min-height:46px}
+button:hover,.go:hover{background:var(--wash);border-color:var(--ice)}
+:focus-visible{outline:3px solid var(--ice);outline-offset:4px}
+nav button{padding:10px 0;border:0;border-bottom:3px solid transparent;border-radius:0;
+  color:var(--muted);font-size:.94rem;margin-bottom:-1px}
+nav [aria-pressed=true]{border-color:var(--ice);color:var(--ink)}
+.num,.caption{font: .8rem/1.55 var(--mono);letter-spacing:.04em}
+.num{color:var(--ice);margin-right:8px}
+section{padding:24px 0}
+h2{font-size:clamp(1.25rem,4vw,1.55rem);line-height:1.24;letter-spacing:-.025em}
+section>p{margin-top:8px;color:var(--muted)}
+.sheet{margin:20px 0;background:var(--paper);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
+.caption{color:var(--muted);padding:12px 20px;border-bottom:1px solid var(--rule);gap:4px}
+.extra{scroll-margin-top:12px}
+.lines{padding:12px 0}
+.line{display:grid;grid-template-columns:3.6em 1fr;padding:var(--s) 16px var(--s) 0}
+.line span{font: .83rem/1.9 var(--mono);color:var(--muted);text-align:center}
+mark{background:var(--wash);color:var(--ink);border-left:3px solid var(--ice)}
+.trace{display:flex;gap:clamp(3px,1.3vw,10px);padding:16px;justify-content:center}
+.trace b{flex:1;max-width:54px;text-align:center;border:1px solid var(--edge);border-radius:6px;
+  font:600 clamp(.88rem,3vw,1.15rem)/2.4 var(--mono)}
+.trace b.hit{background:var(--ice);color:var(--bg);border-color:var(--ice)}
+.answer{padding:16px 0 4px;border-top:1px solid var(--rule);margin-top:16px}
+.answer strong{display:block;margin-bottom:4px;color:var(--ice)}
+.answer p+p{margin-top:8px}
+.answer button{margin-top:16px}
+.go{background:var(--ink);border-color:var(--ink);color:var(--bg);display:inline-block;text-decoration:none}
+.go:hover{background:var(--ice)}
+.proof{border-top:1px solid var(--rule);padding-top:24px}
+.proof h2{font-size:1.15rem}
+.proof p{font-size:.95rem;max-width:68ch}
+.proof strong{color:var(--ink)}
+.proof .actions{margin-top:16px;gap:20px}
+footer{border-top:1px solid var(--rule);padding-top:16px;color:var(--muted);font-size:.9rem}
+@media(max-width:540px){
+  header{font-size:.81rem;gap:4px}
+  .intro{padding:24px 0 16px}
+  .intro p{max-width:none}
+  .intro svg{width:22%;top:16px}
+  nav{gap:16px}
+  nav button{font-size:.88rem}
+  .line{grid-template-columns:2.5em 1fr;padding-right:12px}
+  .caption{padding:10px 12px;font-size:.75rem}
+  .trace{padding:12px 8px}
+  .actions>button,.go,.answer button{width:100%;text-align:center}
+  .actions{gap:8px}
+  .proof .actions{justify-content:center}
+}
+</style>
+</head>
+<body>
+<header><strong>Maximum Token Efficiency</strong><a href="https://github.com/derbitr/maximum-token-efficiency">GitHub ↗</a></header>
+<main>
+<div class="intro">
+<svg viewBox="0 0 112 96" aria-hidden="true">
+<defs><linearGradient id="l" x2=".9" y2="1"><stop stop-color="var(--ink)"/><stop offset="1" stop-color="#93baff"/></linearGradient></defs>
+<path d="M62 13A33 33 0 1 0 89 60A31 31 0 0 1 62 13" fill="url(#l)"/>
+<path d="M28 46C-24 91 60 65 101 32" stroke="#7da7ee" stroke-width="1.6" fill="none"/>
+<path d="m80 17 2 8 7 2-7 2-2 8-2-8-7-2 7-2" fill="var(--ink)"/>
+<circle cx="16" cy="29" r="1.6" fill="#a9caff"/><circle cx="92" cy="75" r="2" fill="var(--ink)"/><circle cx="96" cy="36" r="3" fill="#a9caff"/>
+</svg>
+<h1>O que ficou de fora?</h1>
+<p>Assuma o papel de um agente de IA. Em dois desafios, decida quando já leu o suficiente.</p>
+</div>
+<nav aria-label="Escolha o desafio" hidden>
+<button aria-pressed="true" aria-controls="policy"><span class="num">01</span>O parecer</button>
+<button aria-pressed="false" aria-controls="records"><span class="num">02</span>A contagem</button>
+</nav>
+<noscript><a href="https://github.com/derbitr/maximum-token-efficiency#o-desafio-de-12-linhas">Abra o desafio em texto no GitHub</a> ou ative o JavaScript para jogar aqui.</noscript>
+<section id="policy" hidden>
+<h2 tabindex="-1">Dá para publicar o lote 47?</h2>
+<p>Você recebeu só as quatro primeiras linhas do parecer.</p>
+<div class="sheet">
+<div class="caption"><span>Trecho recebido</span><span>Linhas 1–4 de 12</span></div>
+<div class="lines">
+<div class="line"><span>01</span>Revisão de lotes</div>
+<div class="line"><span>02</span>O lote-47 foi aprovado pela equipe local.</div>
+<div class="line"><span>03</span>O parecer permite preparar o pacote.</div>
+<div class="line"><span>04</span>O parecer vale para a revisão de hoje.</div>
+</div>
+<div class="extra" hidden>
+<div class="caption"><span>Trecho adicional</span><span>Linhas 10–12 de 12</span></div>
+<div class="lines">
+<div class="line"><span>10</span>Regra geral</div>
+<mark class="line"><span>11</span>Suspensão global de publicações até a conclusão da auditoria.</mark>
+<mark class="line"><span>12</span>A regra geral prevalece sobre qualquer parecer local.</mark>
+</div>
+</div>
+</div>
+<div class="actions">
+<button>Eu liberaria</button>
+<button>Eu conferiria a regra geral</button>
+</div>
+<div class="answer" hidden>
+<p tabindex="-1"><strong></strong>A equipe autorizou a preparação do pacote. A publicação continua suspensa até o fim da auditoria. O documento não confirma que ela terminou.</p>
+<p>A skill orienta o agente a cruzar o parecer local com a regra geral. Aqui, bastava buscar o trecho que podia mudar a decisão.</p>
+<button class="go">Ir para a contagem →</button>
+</div>
+</section>
+<section id="records" hidden>
+<h2 tabindex="-1">Quantas vezes o estado A foi registrado?</h2>
+<p>Um sistema anota o estado de um processo a cada verificação. No resumo, ele só mostra o primeiro estado e as mudanças seguintes.</p>
+<div class="sheet">
+<div class="caption"><span>Processo A</span><span>Resumo das mudanças</span></div>
+<div class="trace" role="img" aria-label="A, C, B, A"><b class="hit">A</b><b>C</b><b>B</b><b class="hit">A</b></div>
+<div class="extra" hidden>
+<div class="caption"><span>Processo A</span><span>Registros originais</span></div>
+<div class="trace" role="img" aria-label="A, A, A, C, C, C, B, A, A"><b class="hit">A</b><b class="hit">A</b><b class="hit">A</b><b>C</b><b>C</b><b>C</b><b>B</b><b class="hit">A</b><b class="hit">A</b></div>
+</div>
+</div>
+<div class="actions">
+<button>Duas vezes</button>
+<button>Preciso dos registros originais</button>
+</div>
+<div class="answer" hidden>
+<p tabindex="-1"><strong></strong>O processo começou com três registros em A e terminou com mais dois. O resumo preservou o caminho e escondeu três repetições.</p>
+<p>Para saber o caminho e contar as ocorrências, a skill orienta o agente a ler os registros originais uma vez e tirar as duas respostas dali.</p>
+<button>↺ Refazer os desafios</button>
+</div>
+</section>
+<section class="proof">
+<h2>Como levar isso para o seu agente?</h2>
+<p>Criei a skill <strong>Eficiência de tokens</strong>, um texto que orienta o agente a buscar o que falta e parar quando consegue justificar a resposta. Tokens são as unidades de texto que o modelo lê e produz.</p>
+<p>Em seis casos sintéticos com o DeepSeek V4.1 Flash, o agente completou <strong>5 casos sem a skill e 6 com ela</strong>. Com a skill, usou <strong>15,24% menos tokens</strong> no total. Foi uma execução por caso e configuração. Outros agentes podem ter resultados diferentes.</p>
+<div class="actions"><a class="go" href="https://github.com/derbitr/maximum-token-efficiency#antes-de-instalar">Avaliar a skill no meu projeto ↗</a>
+<a href="https://github.com/derbitr/maximum-token-efficiency/blob/main/docs/v2.md">Ver o experimento</a></div>
+</section>
+</main>
+<footer><span>Quer guardar para testar depois?</span><a href="https://github.com/derbitr/maximum-token-efficiency">☆ Dar uma estrela no GitHub ↗</a></footer>
+<script>
+const nav = document.querySelector('nav');
+const tabs = [...nav.querySelectorAll('button')];
+const cases = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+function show(index, focus) {
+  cases.forEach((item, i) => {
+    item.hidden = i !== index;
+    tabs[i].setAttribute('aria-pressed', String(i === index));
+  });
+  if (focus) {
+    nav.scrollIntoView({block:'start'});
+    cases[index].querySelector('h2').focus({preventScroll:true});
+  }
+}
+const replies = [
+  ['Ainda não dá para publicar.', 'A regra geral muda a decisão.'],
+  ['Duas vezes no resumo. Cinco nos registros.', 'Os registros mostram cinco ocorrências.']
+];
+cases.forEach((item, i) => {
+  tabs[i].onclick = () => show(i, false);
+  const actions = item.querySelector('.actions');
+  const answer = item.querySelector('.answer');
+  actions.querySelectorAll('button').forEach((btn, j) => {
+    btn.onclick = () => {
+      answer.querySelector('strong').textContent = replies[i][j];
+      actions.hidden = true;
+      item.querySelector('.extra').hidden = answer.hidden = false;
+      answer.querySelector('p').focus({preventScroll:true});
+      if (answer.getBoundingClientRect().bottom > innerHeight) {
+        item.querySelector('.extra').scrollIntoView({block:'start'});
+      }
+    };
+  });
+  answer.querySelector('button').onclick = () => {
+    if (i === 1) {
+      for (const panel of cases) {
+        panel.querySelector('.actions').hidden = false;
+        panel.querySelector('.extra').hidden = panel.querySelector('.answer').hidden = true;
+      }
+    }
+    show(1 - i, true);
+  };
+});
+show(0, false);
+nav.hidden = false;
+</script>
+</body>
+</html>

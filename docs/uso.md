@@ -5,6 +5,14 @@
 > [!WARNING]
 > Antes de ativar a skill, envie o [prompt de compatibilidade](../README.md#antes-de-instalar) no projeto que você quer analisar. Anexe a skill como referência. Se o cliente ativa skills automaticamente, mantenha o arquivo fora do diretório de instalação durante a análise.
 
+## Posso usar com outro agente?
+
+[Experimente as decisões no navegador](https://derbitr.github.io/maximum-token-efficiency/) antes de configurar qualquer coisa. A demonstração usa exemplos fixos e funciona sem uma conta de IA.
+
+Você pode levar as instruções a qualquer agente que aceite texto personalizado. Se ele reconhecer `SKILL.md`, siga o formato do cliente. Se aceitar apenas mensagens, depois da avaliação de compatibilidade, cole o texto abaixo do segundo `---` da [skill](../skills/eficiencia-de-tokens/SKILL.md) junto com a tarefa e forneça as fontes necessárias. Repita as instruções ao iniciar outra conversa se o cliente não as guardar.
+
+O acesso a arquivos, as ferramentas e a forma de ativação variam. O [experimento com DeepSeek](v2.md) avaliou as instruções fornecidas ao modelo. A ativação automática em outros clientes precisa ser conferida separadamente.
+
 ## O que a skill faz na prática?
 
 A skill Eficiência de tokens orienta o agente a escolher uma fonte suficiente para a pergunta. Se você pedir os nomes dos arquivos, ele deve conferir se a lista está completa. Se pedir também o tamanho, pode partir da listagem detalhada e evitar uma segunda consulta.

@@ -4,7 +4,11 @@
 
 **Quanto contexto um agente pode cortar antes de errar a resposta?**
 
-Criei a skill **Eficiência de tokens** para reduzir leituras repetidas sem perder informações importantes. É um [arquivo de instruções](skills/eficiencia-de-tokens/SKILL.md) que ajuda o agente a escolher o que ler e quando parar. Você pode experimentar só com uma conversa e um arquivo de texto.
+Criei a skill **Eficiência de tokens** para reduzir leituras repetidas sem perder informações importantes. É um [arquivo de instruções](skills/eficiencia-de-tokens/SKILL.md) que ajuda o agente a escolher o que ler e quando parar.
+
+**[Testar agora no navegador →](https://derbitr.github.io/maximum-token-efficiency/)** Duas decisões, sem instalação.
+
+Em seis casos sintéticos com o DeepSeek, o agente passou de **5 para 6 entregas completas** e usou **15,24% menos tokens** no total com a skill. [Como medi o resultado](#de-volta-aos-cinco-registros)
 
 Em um dos testes, perguntei quantos registros do **processo A** mostravam o **estado A**. O agente respondeu **2**. Eram **5**.
 
@@ -173,6 +177,8 @@ diga isso. Não prometa economia sem medir. Aguarde minha aprovação.
 Se a análise recomendar o uso, [siga o guia de instalação e teste](docs/uso.md). Para experimentar em uma conversa nova, basta o texto da skill. Python e RTK são opcionais.
 
 ## O desafio de 12 linhas
+
+[Resolver no navegador](https://derbitr.github.io/maximum-token-efficiency/) ou seguir abaixo com o seu agente.
 
 A segunda linha de um parecer aprova o lote 47. **Você autorizaria a publicação?**
 
