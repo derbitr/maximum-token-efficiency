@@ -14,6 +14,22 @@ def ler(nome):
 
 
 class Documentacao(unittest.TestCase):
+    def test_acesso_direto_a_skill(self):
+        from html import unescape
+        pagina = ler("docs/index.html")
+        self.assertLess(pagina.index('id="copy"'), pagina.index('id="desafios"'))
+        self.assertLess(pagina.index('download="SKILL.md"'), pagina.index('id="desafios"'))
+        material = unescape(re.search(r"<textarea[^>]*>(.*?)</textarea>", pagina, re.S)[1])
+        prompt, skill = material.split("--- Início do material para análise (SKILL.md) ---\n")
+        original = ler("README.md").split("Abrir o prompt para copiar")[1].split("```text\n")[1].split("\n```")[0]
+        self.assertEqual(prompt.strip(), original.replace("que anexei.", "incluída abaixo."))
+        self.assertEqual(skill, ler("skills/eficiencia-de-tokens/SKILL.md"))
+        totais = resumo(revisar(*arquivos("confirmacao")))
+        for modo in ("sem", "v2"):
+            dados = totais[modo]
+            tokens = format(dados["total"], ",").replace(",", ".")
+            self.assertIn(f"<td>{dados['contrato']} de 6</td><td>{tokens}</td>", pagina)
+
     def test_desafios_no_navegador(self):
         pagina = ler("docs/index.html")
         self.assertLess(len(pagina.encode()), 16 * 1024)

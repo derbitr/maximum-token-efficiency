@@ -6,7 +6,7 @@
 
 Criei a skill **Eficiência de tokens** para reduzir leituras repetidas sem perder informações importantes. É um [arquivo de instruções](skills/eficiencia-de-tokens/SKILL.md) que ajuda o agente a escolher o que ler e quando parar.
 
-**[Testar agora no navegador →](https://derbitr.github.io/maximum-token-efficiency/)** Duas decisões, sem instalação.
+**[Copiar prompt + skill →](https://derbitr.github.io/maximum-token-efficiency/)** Veja o resultado e avalie a compatibilidade sem instalar nada.
 
 Em seis casos sintéticos com o DeepSeek, o agente passou de **5 para 6 entregas completas** e usou **15,24% menos tokens** no total com a skill. [Como medi o resultado](#de-volta-aos-cinco-registros)
 
@@ -178,7 +178,7 @@ Se a análise recomendar o uso, [siga o guia de instalação e teste](docs/uso.m
 
 ## O desafio de 12 linhas
 
-[Resolver no navegador](https://derbitr.github.io/maximum-token-efficiency/) ou seguir abaixo com o seu agente.
+[Resolver no navegador](https://derbitr.github.io/maximum-token-efficiency/#desafios) ou seguir abaixo com o seu agente.
 
 A segunda linha de um parecer aprova o lote 47. **Você autorizaria a publicação?**
 

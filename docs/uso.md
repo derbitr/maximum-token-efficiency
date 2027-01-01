@@ -23,7 +23,9 @@ O agente precisa ter acesso aos dados ou recebê-los na conversa. Em uma convers
 
 ## 1. Avalie a compatibilidade
 
-Comece pelo [SKILL.md da skill de eficiência de tokens](../skills/eficiencia-de-tokens/SKILL.md). No GitHub, use **Raw** para ver o texto completo. Copie tudo, inclusive o cabeçalho entre os dois delimitadores `---`. Se a conversa não aceitar anexos, cole o texto abaixo do prompt, identificado como material para análise. Se só houver acesso a este estudo, o agente ainda precisará dos arquivos do seu projeto.
+[Copie o prompt e a skill juntos](https://derbitr.github.io/maximum-token-efficiency/) e cole na conversa do seu projeto. O botão **Baixar SKILL.md** entrega só o arquivo original, sem ativá-lo. A avaliação pede uma análise em modo de leitura. Confira as permissões antes de enviar.
+
+Se preferir copiar manualmente, comece pelo [SKILL.md da skill de eficiência de tokens](../skills/eficiencia-de-tokens/SKILL.md). No GitHub, use **Raw** para ver o texto completo. Copie tudo, inclusive o cabeçalho entre os dois delimitadores `---`. Se a conversa não aceitar anexos, cole o texto abaixo do prompt, identificado como material para análise. Se só houver acesso a este estudo, o agente ainda precisará dos arquivos do seu projeto.
 
 A tabela mostra como interpretar a resposta. Os exemplos e as notas são fictícios.
 
