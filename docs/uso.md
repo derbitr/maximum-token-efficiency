@@ -35,7 +35,7 @@ eficiencia-de-tokens/
 3. Recarregue as instruções do cliente ou inicie uma sessão nova. Confira na lista de skills, quando disponível, se `eficiencia-de-tokens` aparece uma única vez. Selecione-a para o teste.
 4. Para desfazer, desative a skill no perfil de teste, retire apenas a pasta adicionada e abra outra sessão. Se você adaptou uma regra existente, restaure a cópia anterior.
 
-A pasta de instalação contém uma única skill. A primeira versão consumiu menos tokens no teste final. Escolhi a revisão seguinte porque ela preencheu todos os campos nos seis casos. [Veja como a regra mudou entre os testes](v2.md). Para comparar versões com o mesmo identificador, use sessões separadas e o mesmo pedido.
+Instale apenas a pasta indicada acima. Os arquivos em `experimento/` permitem reproduzir os testes. A skill inicial consumiu menos tokens no teste final. Escolhi a skill atual porque o agente preencheu todos os campos nos seis casos. [Veja como a regra mudou entre os testes](v2.md). Para comparar versões com o mesmo identificador, use sessões separadas e o mesmo pedido.
 
 ## 3. Confira o resultado
 
@@ -69,7 +69,7 @@ O primeiro recorte termina na linha 4. O segundo inclui as linhas 11 e 12. O scr
 
 | O que você quer fazer | Arquivos necessários | Dependências |
 |---|---|---|
-| Orientar um agente | [V2 revisada](../skills/eficiencia-de-tokens/SKILL.md) | Um cliente que aceite instruções |
+| Orientar um agente | [Skill Eficiência de tokens](../skills/eficiencia-de-tokens/SKILL.md) | Um cliente que aceite instruções |
 | Listar nomes, buscar trechos ou filtrar eventos | [ferramentas/contexto.py](../ferramentas/contexto.py) e [ferramentas/dados_json.py](../ferramentas/dados_json.py) juntos | Python 3.10 ou superior, biblioteca padrão |
 | Propor comandos em JSON | [ferramentas/adaptador.py](../ferramentas/adaptador.py) e [ferramentas/dados_json.py](../ferramentas/dados_json.py) juntos | Python 3.10 ou superior. Só o modo `--codex` consulta o hook do RTK |
 | Consultar a amostra com `ferramentas/contexto.py demo` | Os dois arquivos de leitura e [resultados/medidas.json](../resultados/medidas.json) no caminho original | Python, sem rede |

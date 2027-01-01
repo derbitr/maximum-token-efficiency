@@ -101,6 +101,11 @@ class Comparativo(unittest.TestCase):
         a,b = [self.relatorio["rotas"][k] for k in ("integral","unificado")]
         custo = sum(self.relatorio["skills"].values())
         x,y = a["retorno"]+a["comandos"],b["retorno"]+b["comandos"]+custo
+        diferencas = [x0 - x1 for x0, x1 in zip(a["partes"], b["partes"], strict=True)]
+        self.assertEqual(sum(diferencas), a["retorno"] - b["retorno"])
+        inicio = (BASE / "README.md").read_text(encoding="utf-8")
+        for n in [*diferencas, sum(diferencas)]:
+            self.assertIn(format(n, ",").replace(",", "."), inicio)
         for arquivo in ("README.md","docs/harness.md"):
             guia = (BASE/arquivo).read_text(encoding="utf-8")
             for n in (x,y,a["retorno"],b["retorno"]):

@@ -1,6 +1,6 @@
 # Um agente que escolhe o que ler também economiza tokens?
 
-[Guia de uso](uso.md) · [Início](../README.md) · [Experimento com comandos fixos](harness.md) · [Skill testada](../experimento/autonomia/v1.md)
+[Guia de uso](uso.md) · [Início](../README.md) · [Experimento com comandos fixos](harness.md) · [Skill inicial usada no piloto](../experimento/autonomia/v1.md)
 
 No caso 2, o agente com a skill pediu a lista de nomes, o parecer sobre o lote, as regras gerais e as mudanças de estado. Já tinha todos os dados do gabarito. Em seguida, pediu uma segunda listagem, o relatório completo e o log inteiro. Cada nova chamada levou o histórico anterior junto. O agente sem a skill encerrou com a mesma resposta em duas chamadas.
 

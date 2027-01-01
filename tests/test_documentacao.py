@@ -28,6 +28,25 @@ class Documentacao(unittest.TestCase):
             self.assertIn(" ".join(estados), descricao)
         self.assertEqual(gabaritos["6"]["ocorrencias"], 5)
 
+    def test_escopo_da_pergunta_de_abertura(self):
+        log = list(map(json.loads, ler("exemplos/lote-93.jsonl").splitlines()))
+        registros = [e for e in log if e["estado"] == "A"]
+        processo = [e for e in registros if e["id"] == "A"]
+        self.assertEqual((len(processo), len(registros)), (5, 14))
+        abertura = ler("README.md").partition("![")[0].replace("**", "")
+        self.assertIn("processo A", abertura)
+        self.assertIn("estado A", abertura)
+        self.assertIn("Eram 5", abertura)
+
+    def test_comparacao_de_consumo_e_custo(self):
+        totais = resumo(revisar(*arquivos("confirmacao")))
+        guia = ler("README.md")
+        for controle in ("sem", "v1"):
+            for chave in ("total", "usd"):
+                variacao = totais["v2"][chave] / totais[controle][chave] - 1
+                porcentagem = f"{abs(variacao):.2%}".replace(".", ",")
+                self.assertIn(porcentagem, guia)
+
     def test_resultados_publicados(self):
         sessoes = revisar(*arquivos("confirmacao"))
         totais = resumo(sessoes)
@@ -70,8 +89,9 @@ class Documentacao(unittest.TestCase):
     def test_sequencia_e_evidencia_do_piloto(self):
         from laboratorio.auditar_agentes import conferir, somar
         guia = ler("README.md")
-        marcos = ["V1", "piloto de quatro tarefas", "V2", "rodada A", "V2 revisada",
-                  "rodada B", "| Rodada B"]
+        marcos = ["RTK", "ferramentas em Python", "piloto de quatro tarefas", "skill inicial",
+                  "regra de parada", "skill atual", "| Teste no OpenDesign"]
+        self.assertNotRegex(guia, r"\bV[12]\b")
         posicoes = [guia.index(m) for m in marcos]
         self.assertEqual(posicoes, sorted(posicoes))
         piloto = conferir()
@@ -87,7 +107,7 @@ class Documentacao(unittest.TestCase):
         instalar = guia.index("](docs/uso.md)")
         self.assertLess(guia.index("[!WARNING]"), prompt)
         self.assertLess(prompt, instalar)
-        self.assertLess(guia.index("#antes-de-instalar"), guia.index("| Rodada B"))
+        self.assertLess(guia.index("#antes-de-instalar"), guia.index("| Teste no OpenDesign"))
         self.assertLess(prompt, guia.index("[siga o guia de instalação e teste]"))
         pedido = guia[prompt:guia.index("```", prompt + 3)].casefold()
         for termo in ("modo de leitura", "destrutivo", "semelhante", "implementável",
@@ -100,4 +120,10 @@ class Documentacao(unittest.TestCase):
                          {"agentes.html", "comparativo.html", "demo.html"})
         for p in (BASE / "paineis").glob("*.html"):
             self.assertIn("paineis/" + p.name, ler("docs/uso.md"))
+            pagina = p.read_text(encoding="utf-8")
+            for href in re.findall(r'<a\s+[^>]*href="([^"]+)"', pagina):
+                if href.startswith(("https://", "#")):
+                    continue
+                alvo = (p.parent / href.partition("#")[0]).resolve()
+                self.assertTrue(alvo.is_relative_to(BASE) and alvo.is_file(), (p, href))
         self.assertIn("-m laboratorio.verificar", ler(".github/workflows/testes.yml"))

@@ -14,7 +14,7 @@ O Harness coordena o trabalho do agente. Quando o agente pede um comando, a ferr
 
 Aqui, **Harness puro** significa a ferramenta Bash do DeepSeek Harness sem os scripts deste projeto. Ela pode executar tanto uma leitura integral quanto comandos específicos. O teste fornece os comandos de cada rota para comparar resultados sob as mesmas condições. Nenhum modelo escolheu comandos durante a medição. A leitura integral é uma referência explícita, não um comportamento padrão atribuído ao Harness.
 
-A integração combina três mecanismos. O [RTK original](https://github.com/rtk-ai/rtk) faz a triagem e permite recuperar linhas. O código local confere os nomes, seleciona trechos e filtra mudanças de estado. A skill [Eficiência de tokens](../experimento/autonomia/v1.md) orienta a escolha, a retomada e a parada. O binário externo continua separado. A integração pode inclusive dispensá-lo se a pergunta pedir só nomes.
+A integração combina três mecanismos. O [RTK original](https://github.com/rtk-ai/rtk) faz a triagem e permite recuperar linhas. O código local confere os nomes, seleciona trechos e filtra mudanças de estado. A [skill inicial usada na medição](../experimento/autonomia/v1.md) orienta a escolha, a retomada e a parada. O binário externo continua separado. A integração pode inclusive dispensá-lo se a pergunta pedir só nomes.
 
 ## Três decisões, três causas de economia
 
@@ -86,7 +86,7 @@ A comparação com o controle nativo muda a conclusão. Com os comandos já ajus
 
 ## Qual é o custo da orientação?
 
-Uma skill é um conjunto de instruções que o agente pode ler. A [V1 usada neste ensaio](../experimento/autonomia/v1.md) reúne as decisões dos três guias anteriores em 396 tokens. As versões históricas abaixo estão arquivadas para recontagem. A [skill para instalação](../skills/eficiencia-de-tokens/SKILL.md) é a V2 revisada. A tabela e o painel preservam a V1 que foi medida na época.
+Uma skill é um conjunto de instruções que o agente pode ler. A [skill inicial usada neste ensaio](../experimento/autonomia/v1.md) reúne as decisões dos três guias anteriores em 396 tokens. A tabela e o painel usam esse texto para reproduzir a medição. Para experimentar a skill atual, [avalie a compatibilidade](../README.md#antes-de-instalar).
 
 | Cenário | Retorno | Comandos | Instruções simuladas | Total |
 |---|---:|---:|---:|---:|
@@ -125,7 +125,7 @@ python3 -B -S -m laboratorio.comparar
 python3 -B -S -m unittest tests.test_comparar -v
 ```
 
-A primeira lê os [retornos normalizados](../resultados/retornos.json), confere a evidência das rotas e mostra as contagens salvas. A segunda exercita as falhas. Com `tiktoken==0.12.0` e o vocabulário `o200k_base` disponível, `python3 -m laboratorio.comparar --recontar` recalcula os tokens, inclusive os da V1 histórica e dos três guias históricos.
+A primeira lê os [retornos normalizados](../resultados/retornos.json), confere a evidência das rotas e mostra as contagens salvas. A segunda exercita as falhas. Com `tiktoken==0.12.0` e o vocabulário `o200k_base` disponível, `python3 -m laboratorio.comparar --recontar` recalcula os tokens, inclusive os da skill inicial e dos três guias que a antecederam.
 
 ### O que faz uma coleta ser recusada
 

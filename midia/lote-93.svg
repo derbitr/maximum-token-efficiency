@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 912 332" width="912" height="332" role="img" aria-labelledby="titulo descricao">
-<title id="titulo">Lote 93 · Cinco registros, duas entradas no estado A</title>
+<title id="titulo">Lote 93 · O processo A começa em A e volta uma vez</title>
 <desc id="descricao">O log de A contém A A A C C C B A A. O filtro de mudanças preserva A C B A. Para contar ocorrências, leia o log original.</desc>
 <rect width="912" height="332" rx="20" fill="#15181d"/>
 <g font-family="system-ui, sans-serif" fill="#fafbfc">
@@ -17,8 +17,8 @@
 <g transform="translate(752,89)"><rect width="56" height="68" rx="9" fill="#b6d2ff"/><text x="28" y="45" fill="#132441" font-weight="650" font-size="31" text-anchor="middle">A</text></g>
 <g transform="translate(820,89)"><rect width="56" height="68" rx="9" fill="#b6d2ff"/><text x="28" y="45" fill="#132441" font-weight="650" font-size="31" text-anchor="middle">A</text></g>
 <path d="M36 189H876" stroke="#454a52"/>
-<text x="36" y="241" font-size="26" font-weight="600">Só mudanças</text>
-<text x="36" y="276" font-size="23" fill="#a8c8ff">2 entradas em A</text>
+<text x="36" y="241" font-size="26" font-weight="600">Resumo</text>
+<text x="36" y="276" font-size="23" fill="#a8c8ff">Início e retorno</text>
 <g transform="translate(276,216)"><rect width="56" height="68" rx="9" fill="#b6d2ff"/><text x="28" y="45" fill="#132441" font-weight="650" font-size="31" text-anchor="middle">A</text></g>
 <g transform="translate(344,216)"><rect width="56" height="68" rx="9" fill="#343941"/><text x="28" y="45" fill="#fafbfc" font-weight="650" font-size="31" text-anchor="middle">C</text></g>
 <g transform="translate(412,216)"><rect width="56" height="68" rx="9" fill="#343941"/><text x="28" y="45" fill="#fafbfc" font-weight="650" font-size="31" text-anchor="middle">B</text></g>
