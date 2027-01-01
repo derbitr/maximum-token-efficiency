@@ -24,7 +24,7 @@ O processo começou em A e voltou uma vez. O caminho foi **A → C → B → A**
 
 ## O que os agentes fizeram
 
-Comparei três sessões independentes no OpenDesign. As três receberam a mesma tarefa e as mesmas opções de consulta. A primeira ficou sem skill. A segunda recebeu a skill inicial. A terceira usou a skill atual, que orienta a extrair as duas respostas do log. Este é o caso 6 da [rodada de confirmação](v2.md).
+Comparei três sessões independentes com DeepSeek. As três receberam a mesma tarefa e as mesmas opções de consulta. A primeira ficou sem skill. A segunda recebeu a skill inicial. A terceira usou a skill atual, que orienta a extrair as duas respostas do log. Este é o caso 6 da [rodada de confirmação](v2.md).
 
 Aqui estão as consultas na ordem registrada. Uma seta marca uma nova rodada de leitura. Os tokens incluem as outras perguntas da tarefa.
 

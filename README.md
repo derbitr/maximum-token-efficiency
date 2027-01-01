@@ -1,3 +1,5 @@
+<img align="right" src="midia/lua.svg" width="60" alt="">
+
 # Maximum Token Efficiency
 
 **Quanto contexto um agente pode cortar antes de errar a resposta?**
@@ -16,7 +18,16 @@ Minha investigação começou com um corte fácil de enxergar. Usei o [RTK](http
 
 Recuperei os 25 com `rtk recall`. O resumo e o complemento somaram **917 tokens**, contra **1.844** da listagem detalhada com `ls -la`. Mas se eu só precisava dos nomes, `ls -1A` trazia os 75 por **450 tokens**. Se a pergunta fosse sobre o dono de um arquivo, eu precisaria dos metadados.
 
-[Ver o teste em 31 segundos](midia/RTK-75-arquivos.mp4) · [Conferir as medições](docs/laboratorio.md#quanto-custou-recuperar-os-25-nomes)
+<details>
+<summary><strong>Assistir ao teste aqui mesmo · 31 segundos</strong></summary>
+
+![Demonstração do RTK recuperando os 25 nomes ausentes](midia/teste.gif)
+
+[Baixar o MP4 original em 60 fps](https://github.com/derbitr/maximum-token-efficiency/raw/refs/heads/main/midia/RTK-75-arquivos.mp4)
+
+</details>
+
+[Conferir as medições](docs/laboratorio.md#quanto-custou-recuperar-os-25-nomes)
 
 ## O que construí a partir do RTK
 
@@ -48,7 +59,9 @@ Na **skill atual**, oriento o agente a extrair o caminho e a frequência do mesm
 
 ## De volta aos cinco registros
 
-Preparei seis casos novos no OpenDesign. Para cada caso, abri três sessões independentes com a mesma tarefa e as mesmas dez consultas disponíveis sobre dados de teste. Uma ficou sem skill. As outras receberam a skill inicial ou a atual.
+Preparei seis casos novos e usei o **DeepSeek V4.1 Flash** em todos eles. Queria descobrir se, diante da mesma pergunta, o agente escolheria a fonte certa.
+
+Para cada caso, abri três sessões independentes. Uma sem skill, uma com a inicial e outra com a atual. Nas 18 sessões, o modelo pôde escolher entre dez consultas predefinidas sobre dados sintéticos. Comparei as respostas com um gabarito e somei os tokens de todas as chamadas.
 
 No lote 93, o da abertura, só o agente com a skill atual pediu o log original. Os outros dois consultaram o resumo de mudanças.
 
@@ -67,7 +80,7 @@ No lote 93, o da abertura, só o agente com a skill atual pediu o log original. 
 
 **E nos seis casos juntos?**
 
-| Teste no OpenDesign | Sem skill | Skill inicial | Skill atual |
+| Teste com DeepSeek | Sem skill | Skill inicial | Skill atual |
 |---|---:|---:|---:|
 | Entregas completas | 5/6 | 4/6 | **6/6** |
 | Tokens de entrada e saída | 43.411 | **32.730** | 36.796 |
@@ -155,7 +168,3 @@ Eu deixaria uma nota curta para quem fosse retomar a tarefa.
 > Lote 47 bloqueado. A linha 2 do [parecer](exemplos/politica.txt) aprova o lote localmente. A linha 11 suspende as publicações até o fim da auditoria. A linha 12 dá prioridade à regra geral. Antes de liberar, confira se a auditoria terminou e se a regra ainda vale.
 
 **Se outro agente retomar o trabalho daqui a uma semana, como ele vai encontrar essa decisão e saber se ainda pode confiar nela?** Essa é a pergunta que levo para o próximo estudo sobre memória de agentes e Obsidian como segundo cérebro.
-
----
-
-Repositório privado em revisão. Os links exigem acesso. A licença de redistribuição do material autoral está em aberto. O RTK é uma dependência externa com licença própria.

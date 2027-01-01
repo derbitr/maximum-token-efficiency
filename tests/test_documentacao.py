@@ -45,7 +45,26 @@ class Documentacao(unittest.TestCase):
             for chave in ("total", "usd"):
                 variacao = totais["v2"][chave] / totais[controle][chave] - 1
                 porcentagem = f"{abs(variacao):.2%}".replace(".", ",")
-                self.assertIn(porcentagem, guia)
+                if chave == "total":
+                    sentido = "menos" if variacao < 0 else "mais"
+                    trecho = f"{porcentagem} {sentido} tokens"
+                elif variacao < 0:
+                    trecho = f"custo estimado caiu {porcentagem}"
+                else:
+                    trecho = f"custo estimado foi {porcentagem} maior"
+                referencia = "agente sem skill" if controle == "sem" else "gastar menos que a skill inicial"
+                paragrafo = next(p for p in guia.split("\n\n") if referencia in p and "custo estimado" in p)
+                self.assertIn(trecho, paragrafo.replace("**", ""))
+
+    def test_demonstracao_no_readme(self):
+        guia = ler("README.md")
+        self.assertIn('src="midia/lua.svg"', guia)
+        ET.parse(BASE / "midia/lua.svg")
+        self.assertIn("](midia/teste.gif)", guia)
+        with (BASE / "midia/teste.gif").open("rb") as arquivo:
+            self.assertEqual(arquivo.read(6), b"GIF89a")
+        self.assertNotIn("](midia/RTK-75-arquivos.mp4)", guia)
+        self.assertIn("DeepSeek V4.1 Flash", guia)
 
     def test_resultados_publicados(self):
         sessoes = revisar(*arquivos("confirmacao"))
@@ -63,8 +82,9 @@ class Documentacao(unittest.TestCase):
         for linha in sessoes:
             if linha["caso"] == "6":
                 valor = f"{linha['total']:,}".replace(",", ".")
-                self.assertIn(f"| {valor} |", inicio)
-                self.assertIn(f"| {valor} |", caso)
+                nome = {"sem": "Sem skill", "v1": "Skill inicial", "v2": "Skill atual"}[linha["modo"]]
+                self.assertIn(f"| {nome} | {valor} |", inicio)
+                self.assertIn(f"| {valor} |", next(l for l in caso.splitlines() if l.startswith(f"| {nome} |")))
 
     def test_ancoras_e_secoes(self):
         for doc in [BASE / "README.md", *BASE.glob("docs/*.md")]:
@@ -90,7 +110,7 @@ class Documentacao(unittest.TestCase):
         from laboratorio.auditar_agentes import conferir, somar
         guia = ler("README.md")
         marcos = ["RTK", "ferramentas em Python", "piloto de quatro tarefas", "skill inicial",
-                  "regra de parada", "skill atual", "| Teste no OpenDesign"]
+                  "regra de parada", "skill atual", "| Teste com DeepSeek"]
         self.assertNotRegex(guia, r"\bV[12]\b")
         posicoes = [guia.index(m) for m in marcos]
         self.assertEqual(posicoes, sorted(posicoes))
@@ -107,7 +127,7 @@ class Documentacao(unittest.TestCase):
         instalar = guia.index("](docs/uso.md)")
         self.assertLess(guia.index("[!WARNING]"), prompt)
         self.assertLess(prompt, instalar)
-        self.assertLess(guia.index("#antes-de-instalar"), guia.index("| Teste no OpenDesign"))
+        self.assertLess(guia.index("#antes-de-instalar"), guia.index("| Teste com DeepSeek"))
         self.assertLess(prompt, guia.index("[siga o guia de instalação e teste]"))
         pedido = guia[prompt:guia.index("```", prompt + 3)].casefold()
         for termo in ("modo de leitura", "destrutivo", "semelhante", "implementável",
@@ -121,7 +141,7 @@ class Documentacao(unittest.TestCase):
         for p in (BASE / "paineis").glob("*.html"):
             self.assertIn("paineis/" + p.name, ler("docs/uso.md"))
             pagina = p.read_text(encoding="utf-8")
-            for href in re.findall(r'<a\s+[^>]*href="([^"]+)"', pagina):
+            for href in re.findall(r'<(?:a|img|script|link)\s+[^>]*(?:href|src)="([^"]+)"', pagina):
                 if href.startswith(("https://", "#")):
                     continue
                 alvo = (p.parent / href.partition("#")[0]).resolve()

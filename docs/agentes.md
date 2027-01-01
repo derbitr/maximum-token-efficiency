@@ -8,7 +8,7 @@ No caso 2, o agente com a skill pediu a lista de nomes, o parecer sobre o lote, 
 
 ## O que mudou entre as sessões
 
-Executei quatro pares no OpenDesign com `deepseek-v4.1-flash-1214`. Em cada par forneci a mesma tarefa e as mesmas dez opções de leitura. Em uma das sessões acrescentei a skill inteira à instrução de sistema. A condição sem skill começou nos casos 1 e 3. A condição com skill começou nos casos 2 e 4. Cada sessão começou sem a conversa anterior. O provedor registrou acertos de cache nas duas condições.
+Executei quatro pares com `deepseek-v4.1-flash-1214`. Em cada par forneci a mesma tarefa e as mesmas dez opções de leitura. Em uma das sessões acrescentei a skill inteira à instrução de sistema. A condição sem skill começou nos casos 1 e 3. A condição com skill começou nos casos 2 e 4. Cada sessão começou sem a conversa anterior. O provedor registrou acertos de cache nas duas condições.
 
 Os agentes escolheram consultas em JSON e decidiram quando entregar a resposta. O executor devolveu saídas previamente produzidas sobre arquivos sintéticos, incluindo saídas reais do RTK e dos scripts. Não houve terminal livre, leitura do ambiente pessoal nem escolha automática de carregar a skill. Cada sessão podia fazer até três rodadas de consultas e uma chamada final. O esforço solicitado foi `high`. O provedor confirmou o modelo e não retornou o esforço efetivo.
 
@@ -34,7 +34,7 @@ O [gabarito](../experimento/autonomia/gabarito.json) exige nomes ausentes e extr
 
 ## O que custou cada condição
 
-Somei os campos de uso das 21 respostas do OpenDesign, incluindo a tentativa de corrigir o formato. O cache já integra a entrada. A saída já inclui os tokens de raciocínio informados pelo provedor.
+Somei os campos de uso das 21 respostas do modelo, incluindo a tentativa de corrigir o formato. O cache já integra a entrada. A saída já inclui os tokens de raciocínio informados pelo provedor.
 
 | Medida | Sem skill | Com skill |
 |---|---:|---:|
@@ -47,7 +47,7 @@ Somei os campos de uso das 21 respostas do OpenDesign, incluindo a tentativa de 
 
 A primeira chamada de cada par usou 428 tokens de entrada sem skill e 908 com skill. A diferença observada foi de 480. Já os 396 tokens do arquivo no estudo anterior foram contados isoladamente com `o200k_base`. A comparação aqui usa os valores retornados pela API, incluindo a instrução de sistema a cada chamada.
 
-Usei a [tarifa pública do modelo 1214](https://router.open-design.ai/models/deepseek-v4-1-flash-1214/) para uma simulação de pagamento por uso. Em dólares por milhão, apliquei 0,06 à entrada fora do cache, 0,0012 à parcela em cache e 0,24 à saída. A diferença estimada é **+49,07%**. A [documentação do OpenDesign](https://open-design.ai/help/faq/) distingue planos, créditos e carteira. O serviço devolveu os tokens sem o débito financeiro por chamada. O extrato da conta não foi conciliado.
+Usei a [tarifa pública do modelo 1214](https://router.open-design.ai/models/deepseek-v4-1-flash-1214/) para uma simulação de pagamento por uso. Em dólares por milhão, apliquei 0,06 à entrada fora do cache, 0,0012 à parcela em cache e 0,24 à saída. A diferença estimada é **+49,07%**. A [documentação do provedor](https://open-design.ai/help/faq/) distingue planos, créditos e carteira. O serviço devolveu os tokens sem o débito financeiro por chamada. O extrato da conta não foi conciliado.
 
 ## Como conferir sem gastar créditos
 
