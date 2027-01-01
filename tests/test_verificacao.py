@@ -16,6 +16,19 @@ class Verificacao(unittest.TestCase):
     def test_pacote_offline(self):
         verificar(BASE)
 
+    def test_tokens_do_complemento_na_documentacao(self):
+        original = Path.read_text
+
+        def adulterar(caminho, *args, **kwargs):
+            texto = original(caminho, *args, **kwargs)
+            if caminho == BASE / "docs/laboratorio.md":
+                return texto.replace("| 300 | 25 |", "| 301 | 25 |")
+            return texto
+
+        with patch.object(Path, "read_text", adulterar):
+            with self.assertRaisesRegex(ValueError, "laboratório / recall"):
+                verificar(BASE)
+
     def test_complemento_adulterado(self):
         with tempfile.TemporaryDirectory() as pasta:
             raiz = Path(pasta)

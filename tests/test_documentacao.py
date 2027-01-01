@@ -67,6 +67,19 @@ class Documentacao(unittest.TestCase):
         for nome, conteudo in [("v2", instalada), ("v1", ler("experimento/autonomia/v1.md"))]:
             self.assertEqual(sha256(conteudo.encode()).hexdigest(), protocolo["hashes"][nome])
 
+    def test_sequencia_e_evidencia_do_piloto(self):
+        from laboratorio.auditar_agentes import conferir, somar
+        guia = ler("README.md")
+        marcos = ["V1", "piloto de quatro tarefas", "V2", "rodada A", "V2 revisada",
+                  "rodada B", "| Rodada B"]
+        posicoes = [guia.index(m) for m in marcos]
+        self.assertEqual(posicoes, sorted(posicoes))
+        piloto = conferir()
+        for modo in ("com", "sem"):
+            totais = somar(piloto, modo)
+            self.assertIn(format(totais["total"], ",").replace(",", "."), guia)
+            self.assertEqual(totais["contrato"], 3)
+
     def test_compatibilidade_antes_de_instalar(self):
         guia = ler("README.md")
         inicio = guia.index("## Antes de instalar")
@@ -74,7 +87,8 @@ class Documentacao(unittest.TestCase):
         instalar = guia.index("](docs/uso.md)")
         self.assertLess(guia.index("[!WARNING]"), prompt)
         self.assertLess(prompt, instalar)
-        self.assertLess(instalar, guia.index("| Rodada B"))
+        self.assertLess(guia.index("#antes-de-instalar"), guia.index("| Rodada B"))
+        self.assertLess(prompt, guia.index("[siga o guia de instalação e teste]"))
         pedido = guia[prompt:guia.index("```", prompt + 3)].casefold()
         for termo in ("modo de leitura", "destrutivo", "semelhante", "implementável",
                       "risco", "semelhança", "viabilidade", "0 a 10", "minha aprovação"):

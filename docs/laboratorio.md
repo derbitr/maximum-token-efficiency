@@ -4,6 +4,23 @@
 
 Execute os comandos na raiz do projeto extraído. Os ensaios usam dados sintéticos. O [RTK original](https://github.com/rtk-ai/rtk) é uma dependência externa para os testes de terminal. A skill e os testes offline funcionam sem o binário.
 
+## Quanto custou recuperar os 25 nomes?
+
+Na [captura usada no vídeo](../resultados/medidas.json), a primeira listagem do RTK exibiu 50 de 75 nomes. Confira se a comparação responde à sua pergunta antes de escolher a saída mais curta.
+
+| Caminho | Tokens de texto | Nomes vistos | O que preserva |
+|---|---:|---:|---|
+| `ls -la` | 1.844 | 75 | Listagem detalhada usada como referência |
+| `rtk ls -la` | 617 | 50 | Triagem com aviso de corte |
+| `rtk recall`, só o complemento | 300 | 25 | Nomes omitidos na primeira resposta |
+| Resumo + complemento | **917** | **75** | Todos os nomes e os campos mantidos pelo RTK |
+| `ls -1A` | **450** | **75** | Nomes simples da amostra, um por linha |
+| `ferramentas/contexto.py nomes` | 525 | 75 | Strings JSON, inclusive para nomes com quebras de linha |
+
+A comparação principal é `(1 − 917 / 1.844) × 100 = 50,27%` menos tokens de texto com todos os nomes presentes. O ganho é específico desta pergunta. Datas e proprietário não aparecem da mesma forma nas saídas. Para conferir permissões, metadados ou horários, preserve os campos necessários.
+
+A [coleta com o Harness](harness.md) registrou 1.842 tokens na referência detalhada, dois a menos que o vídeo. Datas e outros metadados da listagem podem variar. As duas medições são independentes.
+
 ## Uma melhoria local que não altera os tokens
 
 Ler um arquivo inteiro para devolver duas janelas ainda consome memória local. A busca agora percorre as linhas e guarda as que entram no resultado. O [teste de 100 mil linhas](../laboratorio/medir_leitura.py) produziu as mesmas dez linhas nos dois métodos. O [guia de integração](../docs/contratos.md) distingue o pico de alocações do Python da quantidade de texto enviada ao agente.

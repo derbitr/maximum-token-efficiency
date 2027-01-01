@@ -2,7 +2,7 @@
 
 [Início](../README.md) · [Usar a skill](uso.md) · [Todas as decisões](v2.md)
 
-Na rodada B, caso 6, o agente recebeu uma pasta, um parecer, uma regra e um log. A tarefa incluía **duas perguntas sobre o mesmo processo**.
+No lote 93, cada agente recebeu uma pasta, um parecer, uma regra e um log. A tarefa incluía **duas perguntas sobre o mesmo processo**.
 
 1. Em que ordem o processo A mudou de estado, incluindo o estado inicial?
 2. Quantos registros do processo A indicam o estado A, incluindo repetições?
@@ -23,6 +23,8 @@ O caminho foi **A → C → B → A**. A frequência foi **5**, nas linhas 1, 3,
 </details>
 
 ## O que os agentes fizeram
+
+Comparei três sessões independentes. Uma usou o agente sem skill, outra usou a primeira versão da skill (V1) e a terceira usou a revisão que orienta a extrair as duas respostas do log (V2 revisada). Este foi o sexto caso da [rodada de confirmação, a rodada B](v2.md).
 
 Aqui estão as consultas na ordem registrada. Uma seta marca uma nova rodada de leitura. Os tokens incluem as outras perguntas da tarefa.
 

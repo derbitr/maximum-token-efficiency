@@ -1,13 +1,80 @@
 # Maximum Token Efficiency
 
-**O agente contou 2 registros. O log tinha 5. Onde ele errou?**
+**Quantos registros estavam no estado A?** O agente respondeu 2. Eram 5.
 
-Ele leu só as mudanças de estado. A skill de eficiência de tokens ajuda a escolher o que ler, quando voltar à fonte e quando parar. Para testá-la, basta um arquivo Markdown.
+[![No log original, A aparece cinco vezes. No resumo, o processo entra em A duas vezes.](midia/lote-93.svg)](docs/caso-93.md)
+
+O agente leu um resumo que mostrava cada mudança de estado. O processo entrou em A duas vezes. As outras três linhas repetiam o estado anterior e sumiram do resumo.
+
+Foi assim que uma pergunta sobre economia de tokens virou uma pergunta sobre orquestração. **Como um agente decide o que pode deixar de ler?**
+
+[Resolver o exemplo](docs/caso-93.md) · [Avaliar a skill no meu projeto](#antes-de-instalar)
+
+## Comecei com 75 arquivos. Só apareceram 50.
+
+O [RTK](https://github.com/rtk-ai/rtk) reduz o texto que sai do terminal. Numa pasta de teste, ele mostrou 50 nomes e avisou que havia mais 25. Recuperei o restante com `rtk recall` e conferi os nomes contra a pasta original.
+
+A listagem detalhada com `ls -la` consumiu **1.844 tokens**. O resumo e os 25 nomes recuperados somaram **917**. Para conferir apenas os nomes simples, `ls -1A` fez o mesmo trabalho com 450. Mas e se eu precisasse saber quem era o dono de cada arquivo? Nesse caso, teria de preservar os metadados da listagem detalhada.
+
+[Ver o teste em 31 segundos](midia/RTK-75-arquivos.mp4) · [Conferir a conta da recuperação](docs/laboratorio.md#quanto-custou-recuperar-os-25-nomes)
+
+## E quando o próprio agente escolhe o que ler?
+
+Eu sabia escolher o comando de acordo com a pergunta. Como passar esse critério ao agente?
+
+Escrevi [ferramentas em Python](docs/contratos.md) para conferir arquivos, localizar exceções em relatórios e filtrar mudanças em logs. Depois reuni as regras de leitura em um arquivo Markdown. Essa foi a [primeira versão da skill, a V1](experimento/autonomia/v1.md).
+
+No [piloto de quatro tarefas](docs/agentes.md), a V1 e o controle sem skill entregaram **3 de 4 respostas completas**. O custo em tokens me surpreendeu. Foram **51.510 com a V1** e **20.213 sem ela**.
+
+No lote 52, o agente já tinha todas as evidências. Mesmo assim, pediu outra listagem, o relatório inteiro e o log completo. A resposta continuou a mesma.
+
+**Como fazer o agente parar a tempo?** Na segunda versão, a V2, pedi que ele identificasse qual dado ainda poderia mudar a resposta antes de consultar outra fonte.
+
+## Parar cedo demais também custa caro
+
+Testei essa regra em seis casos, a **rodada A**. Em um deles, a primeira V2 contou duas entradas no estado K. O log tinha sete registros em K. A mesma armadilha que você viu na abertura, em outro lote.
+
+A primeira V2 já pedia os registros originais para contagens. O que fazer quando a tarefa pede o caminho **e** a frequência? Na **V2 revisada**, deixei a escolha explícita. Se precisar dos dois, leia o log uma vez e extraia ambas as respostas dele. Use o resumo sozinho apenas para reconstruir o caminho.
+
+## A nova regra funcionou?
+
+Preparei seis casos inéditos para a **rodada B**. Em cada caso, três sessões independentes no OpenDesign receberam a mesma tarefa e as mesmas dez opções de consulta. Uma sessão ficou sem skill, outra recebeu a V1 e a terceira recebeu a V2 revisada.
+
+No lote 93, o exemplo da abertura, só a V2 revisada pediu o log original. Acertou os **5 registros**. As outras duas sessões responderam **2**.
+
+<details>
+<summary>O que cada sessão gastou no lote 93?</summary>
+
+| Condição | Tokens da sessão | Acertou a contagem? |
+|---|---:|---|
+| Sem skill | 7.124 | Não |
+| V1 | 10.306 | Não |
+| V2 revisada | 3.760 | Sim |
+
+[Ver a ordem das consultas e o gabarito](docs/caso-93.md)
+
+</details>
+
+**E nos seis casos juntos?**
+
+| Rodada B · OpenDesign | Sem skill | V1 | V2 revisada |
+|---|---:|---:|---:|
+| Entregas completas | 5/6 | 4/6 | **6/6** |
+| Tokens de entrada e saída | 43.411 | **32.730** | 36.796 |
+| Chamadas ao modelo | 12 | 13 | 13 |
+
+Minha meta era preservar a qualidade e gastar menos tokens e dinheiro que as duas alternativas. **A V2 revisada ficou aquém dessa meta.** Usou 15,24% menos tokens que o agente sem skill. Frente à V1, usou 12,42% mais tokens e o custo estimado foi 36,23% maior.
+
+**Por que escolhi essa versão para revisões que exigem todos os campos?** Foi a única a completar os seis casos. A V1 consumiu menos no total, mas em uma sessão devolveu uma resposta vazia antes de consultar os dados. Incluí essa tentativa no consumo e contei a entrega como falha.
+
+Houve uma tentativa por condição em cada caso. Os casos e o formato pedido mudaram entre as rodadas. Os resultados permitem comparar as três opções dentro da rodada B. Ainda não sabemos quanto da diferença entre rodadas veio só da nova regra.
+
+[Ver as 36 sessões, as falhas e os custos estimados](docs/v2.md)
 
 ## Antes de instalar
 
 > [!WARNING]
-> **Faça uma análise de compatibilidade primeiro.** Abra o projeto onde pretende usar a skill. Anexe o [SKILL.md da V2 revisada](skills/eficiencia-de-tokens/SKILL.md) como texto para avaliação, sem ativá-lo. Envie o prompt abaixo nessa mesma conversa.
+> **Avalie a compatibilidade sem ativar a skill.** Abra o projeto em que pretende usá-la. Anexe o [SKILL.md](skills/eficiencia-de-tokens/SKILL.md) como texto e envie o prompt abaixo antes de autorizar qualquer mudança.
 
 <details>
 <summary><strong>Abrir o prompt para copiar</strong></summary>
@@ -46,114 +113,33 @@ diga isso. Não prometa economia sem medir. Aguarde minha aprovação.
 
 </details>
 
-**[Instalar e testar a skill](docs/uso.md)** · [Resolver o caso do log](docs/caso-93.md) · [Conferir as 36 sessões](docs/v2.md)
+Se a análise recomendar o uso, [siga o guia de instalação e teste](docs/uso.md). Para experimentar em uma conversa nova, basta o texto da skill. Python e RTK são opcionais.
 
-Se a análise recomendar o uso, copie somente o [SKILL.md](skills/eficiencia-de-tokens/SKILL.md) para a pasta `eficiencia-de-tokens/` do diretório de skills do seu cliente. Também dá para testar em uma conversa nova, sem instalar Python ou RTK.
+**O primeiro teste leva 12 linhas.** No [parecer do lote 47](exemplos/politica.txt), uma linha autoriza a publicação. Outra suspende a decisão. Peça ao agente que justifique se pode publicar. [Conferir a resposta esperada](docs/uso.md#3-confira-o-resultado)
 
-## O que o resumo deixou de fora?
-
-[![O processo A aparece em cinco registros no estado A, mas só entra nesse estado duas vezes.](midia/lote-93.svg)](docs/caso-93.md)
-
-Para reconstruir o caminho do processo, `A → C → B → A` basta. Para contar ocorrências, o agente precisa do log original ou de uma contagem exata. [Confira o exemplo linha a linha](docs/caso-93.md).
-
-O exemplo foi útil? Use **Star** no topo do repositório para guardar o estudo.
+Se esse teste foi útil, marque **Star** no topo do repositório para guardar o estudo.
 
 <details>
-<summary><strong>Que fonte cada agente escolheu?</strong></summary>
+<summary><strong>Como reproduzir os números do laboratório?</strong></summary>
 
-No lote 93, a versão sem skill e a V1 consultaram a lista de mudanças e responderam **2**. A V2 consultou os eventos originais e respondeu **5**. Os três acertaram a decisão de liberar o lote.
+Em um ensaio separado com comandos fixos, o texto devolvido pelas ferramentas caiu de **10.607 para 1.140 tokens** (89,25%). A seleção de trechos retirou 7.102 tokens. Incluindo comandos e uma leitura da V1, a simulação passou de **10.618 para 1.571** (85,20%). Esses percentuais medem texto. Os totais das sessões e os custos estimados estão na [análise dos agentes](docs/v2.md).
 
-| Condição | Tokens da sessão | Acertou a contagem? |
-|---|---:|---|
-| Sem skill | 7.124 | Não |
-| V1 | 10.306 | Não |
-| V2 revisada | 3.760 | Sim |
+[Comparar as 11 rotas](docs/harness.md) · [Baixar o ZIP](https://github.com/derbitr/maximum-token-efficiency/archive/refs/heads/main.zip) · [Abrir os painéis sem rede](docs/uso.md#quero-explorar-os-resultados-sem-terminal)
 
-[Conferir a tarefa, as consultas e o gabarito](docs/caso-93.md)
-
-</details>
-
-## O que construí
-
-Comecei pelo [RTK](https://github.com/rtk-ai/rtk), uma ferramenta externa que reduz a saída do terminal. Pedi a lista de 75 arquivos. O resumo mostrou 50 e ofereceu um comando para recuperar os demais. Sobrava uma pergunta para o próximo agente. Como saber se ele já tinha evidência suficiente para parar?
-
-Implementei a conferência dos nomes, a busca de trechos com exceções e o filtro de estados por processo em [Python](ferramentas/contexto.py). Depois reuni os critérios de leitura, parada e passagem de contexto em uma skill de Markdown. Ela pode ser usada sem o RTK.
-
-## Por que escolhi a V2 revisada?
-
-Para uma revisão em que cada campo precisa estar certo, escolhi a **V2 revisada**. Foi a única a entregar os seis casos completos na rodada B. A [V1](experimento/autonomia/v1.md) consumiu menos tokens no total. Em uma das sessões, ela devolveu um objeto vazio antes de consultar os dados. Essa tentativa entrou na conta como falha.
-
-| Rodada B · OpenDesign | Sem skill | V1 | V2 revisada |
-|---|---:|---:|---:|
-| Entregas completas | 5/6 | 4/6 | **6/6** |
-| Tokens de entrada e saída | 43.411 | **32.730** | 36.796 |
-| Chamadas ao modelo | 12 | 13 | 13 |
-
-A V2 usou **15,24% menos tokens que o controle sem skill** e **12,42% mais que a V1**. Os agentes escolheram entre dez leituras de dados fictícios. Houve uma sessão por condição em cada caso. A amostra é pequena. A V2 acertou mais casos, mas ficou acima do consumo e do custo estimado da V1. Ela não venceu pelo critério conjunto de acerto e custo. A escolha para instalação prioriza a completude neste tipo de tarefa.
-
-[Instalação e teste de compatibilidade](docs/uso.md) · [Custos, falhas e critérios](docs/v2.md) · [Primeiro piloto](docs/agentes.md)
-
-## Quanto cada ferramenta economizou?
-
-Em um ensaio separado, fixei os comandos e contei apenas o texto que a ferramenta Bash do DeepSeek Harness devolveu. Mantive as mesmas perguntas e conferi a presença dos 75 nomes, da aprovação e da suspensão, além das 12 mudanças em ordem.
-
-| Tokens de retorno | Leitura integral | RTK na listagem com recuperação | RTK e scripts |
-|---|---:|---:|---:|
-| Inventário | 1.842 | 917 | 917 |
-| Relatório de 900 linhas | 7.205 | 7.205 | 103 |
-| 120 eventos | 1.560 | 1.560 | 120 |
-| **Total** | **10.607** | **9.682** | **1.140** |
-
-A redução de **89,25%** vale para esses retornos. Só a seleção dos trechos retirou 7.102 tokens. Na mesma amostra, usar `ls -1A` com os scripts de trechos e eventos chegou a **673 tokens**. Um controle com comandos nativos ajustados ao formato chegou a 710. Se só preciso de nomes simples, prefiro a primeira opção. O caminho com RTK mostra como conferir uma listagem já resumida. [Veja por que a ordem dos campos importa](docs/harness.md).
-
-<details>
-<summary><strong>O que muda se eu incluir os comandos e as instruções?</strong></summary>
-
-Com o tokenizador `o200k_base`, os três guias históricos somam 1.182 tokens, a V1 tem 396 e a V2 revisada tem 183. Ao somar comandos e uma leitura da V1, a comparação passa a **10.618 contra 1.571 tokens**, diferença de **85,20%**. Essa simulação exclui o histórico, o raciocínio, o cache e a resposta do modelo. As sessões reais estão na tabela anterior.
-
-</details>
-
-<details>
-<summary><strong>Por que o vídeo mostra 50,27% de redução?</strong></summary>
-
-Esta é a [captura original do vídeo](resultados/medidas.json). A listagem detalhada do novo ensaio variou em dois tokens por incluir metadados variáveis.
-
-| Caminho | Tokens de texto | Nomes vistos | O que preserva |
-|---|---:|---:|---|
-| `ls -la` | 1.844 | 75 | Listagem detalhada usada como referência |
-| `rtk ls -la` | 617 | 50 | Triagem com aviso de corte |
-| `rtk recall`, só o complemento | 300 | 25 | Nomes omitidos na primeira resposta |
-| Resumo + complemento | **917** | **75** | Todos os nomes e os campos mantidos pelo RTK |
-| `ls -1A` | **450** | **75** | Nomes simples da amostra, um por linha |
-| `ferramentas/contexto.py nomes` | 525 | 75 | Strings JSON, inclusive para nomes com quebras de linha |
-
-A comparação principal é `(1 − 917 / 1.844) × 100 = 50,27%` menos tokens de texto com todos os nomes presentes. O ganho é específico desta pergunta. Datas e proprietário não aparecem da mesma forma nas saídas. Para conferir permissões, metadados ou horários, preserve os campos necessários.
-
-</details>
-
-[Vídeo de 31 segundos](midia/RTK-75-arquivos.mp4) · [Método das 11 rotas](docs/harness.md) · [Integração por JSON](docs/contratos.md)
-
-## Explore o laboratório opcional
-
-Abra o [caso 93](docs/caso-93.md) ou extraia o [ZIP](https://github.com/derbitr/maximum-token-efficiency/archive/refs/heads/main.zip) e abra `paineis/agentes.html` no navegador. Escolha a rodada B, caso 6. Depois veja o caso 2, em que a V2 gastou mais que as outras opções. Os três painéis funcionam offline.
-
-**Com Python 3.10 ou superior**, execute na raiz da pasta extraída. O primeiro comando mostra os dados da listagem. O segundo confere as 36 sessões salvas, sem chamar o modelo.
+Com Python 3.10 ou superior, na raiz extraída, confira os dados salvos sem chamar o modelo.
 
 ```bash
-python3 -B -S ferramentas/contexto.py demo
+python3 -B -S -m laboratorio.verificar
+python3 -B -S -m laboratorio.auditar_agentes
 python3 -B -S -m laboratorio.avaliar_v2
 ```
 
-[Guia de leitura e testes](docs/uso.md) · [Reproduzir as medições](docs/laboratorio.md) · [Fluxo de testes do GitHub](.github/workflows/testes.yml)
+</details>
 
-## E quando outro agente retoma o trabalho?
+## E se outro agente assumir amanhã?
 
-O [exemplo de política](exemplos/politica.txt) permite salvar uma nota curta e verificável.
+Para o lote 47, eu deixaria uma nota curta com a decisão, as linhas que a sustentam e o que verificar antes de reabrir o caso. Mas como o próximo agente descobre se essa nota ainda vale? Essa é a próxima pergunta do estudo sobre memória de agentes.
 
-> Lote 47 bloqueado. A aprovação local da linha 2 está suspensa pela regra geral das linhas 11 e 12. Antes de liberar, conferir a revisão da política e procurar o parecer final da auditoria.
+---
 
-Uma semana depois, como o próximo agente descobre se essa decisão ainda vale? Essa é a pergunta que liga eficiência de contexto à memória de agentes.
-
-## Acesso e uso
-
-Esta edição está em revisão privada. Use o guia que acompanha a cópia extraída. Os links do GitHub e do ZIP exigem uma conta com acesso ao projeto. A licença de redistribuição do material autoral ainda está em aberto. O [RTK](https://github.com/rtk-ai/rtk) é um projeto independente, com licença própria. O pacote usa o executável instalado pelo leitor nos testes de integração.
+Repositório privado em revisão. Os links exigem acesso. A licença de redistribuição do material autoral está em aberto. O RTK é uma dependência externa com licença própria.

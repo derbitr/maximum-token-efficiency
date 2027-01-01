@@ -84,12 +84,14 @@ def verificar(raiz, enc=None):
             destino = (base / link.partition("#")[0]).resolve()
             exigir(destino.is_relative_to(raiz.resolve()) and destino.is_file(), link)
     exigir(set(re.findall(r'data-key="([^"]+)"', pagina)) == set(m)-{"recall"}, "botões")
+    tabela = (raiz / "docs/laboratorio.md").read_text(encoding="utf-8")
     for k, rotulo in [("ls", "ls -la"), ("rtk", "rtk ls -la"),
+                      ("recall", "rtk recall, só o complemento"),
                       ("rtk_com_recall", "Resumo + complemento"), ("simples", "ls -1A"),
                       ("nomes", "ferramentas/contexto.py nomes")]:
         qtd = format(m[k]["tokens"], ",").replace(",", ".")
         linha = f"| {rotulo} | {qtd} | {m[k]['encontrados']} |"
-        exigir(linha in guia.replace("`", "").replace("**", ""), "tabela do README / " + k)
+        exigir(linha in tabela.replace("`", "").replace("**", ""), "tabela do laboratório / " + k)
 
 
 if __name__ == "__main__":

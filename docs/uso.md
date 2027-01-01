@@ -7,7 +7,7 @@
 
 ## 1. Avalie a compatibilidade
 
-Abra o [SKILL.md da V2 revisada](../skills/eficiencia-de-tokens/SKILL.md). No GitHub, use **Raw** para ver o texto completo. Copie tudo, inclusive o cabeçalho entre os dois delimitadores `---`. Se a conversa não aceitar anexos, cole o texto abaixo do prompt, identificado como material para análise. Se só houver acesso a este estudo, o agente ainda precisará dos arquivos do seu projeto.
+Comece pelo [SKILL.md da skill de eficiência de tokens](../skills/eficiencia-de-tokens/SKILL.md). No GitHub, use **Raw** para ver o texto completo. Copie tudo, inclusive o cabeçalho entre os dois delimitadores `---`. Se a conversa não aceitar anexos, cole o texto abaixo do prompt, identificado como material para análise. Se só houver acesso a este estudo, o agente ainda precisará dos arquivos do seu projeto.
 
 A tabela mostra como interpretar a resposta. Os exemplos e as notas são fictícios.
 
@@ -35,7 +35,7 @@ eficiencia-de-tokens/
 3. Recarregue as instruções do cliente ou inicie uma sessão nova. Confira na lista de skills, quando disponível, se `eficiencia-de-tokens` aparece uma única vez. Selecione-a para o teste.
 4. Para desfazer, desative a skill no perfil de teste, retire apenas a pasta adicionada e abra outra sessão. Se você adaptou uma regra existente, restaure a cópia anterior.
 
-A V2 revisada é a única versão na pasta de instalação. Ela foi escolhida para revisões com vários campos obrigatórios. A [V1 histórica](../experimento/autonomia/v1.md) consumiu menos tokens na rodada B. Ambas têm o mesmo identificador. Se quiser compará-las, use sessões separadas e o mesmo pedido.
+A pasta de instalação contém uma única skill. A primeira versão consumiu menos tokens no teste final. Escolhi a revisão seguinte porque ela preencheu todos os campos nos seis casos. [Veja como a regra mudou entre os testes](v2.md). Para comparar versões com o mesmo identificador, use sessões separadas e o mesmo pedido.
 
 ## 3. Confira o resultado
 
