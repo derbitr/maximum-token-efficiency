@@ -68,6 +68,15 @@ class Documentacao(unittest.TestCase):
         ganho = format(1 - taxas[2] / taxas[0], ".2%").replace(".", ",")
         self.assertIn(ganho + " menos tokens por entrega completa que o agente sem skill", guia)
 
+    def test_desafio_e_licenca(self):
+        guia = ler("README.md")
+        desafio = guia.split("## O desafio de 12 linhas", 1)[1].split("<details>", 1)[0]
+        self.assertIn("(exemplos/politica.txt)", desafio)
+        self.assertIn("(docs/uso.md#3-confira-o-resultado)", desafio)
+        self.assertEqual(len(ler("exemplos/politica.txt").splitlines()), 12)
+        self.assertIn("[licença MIT](LICENSE)", guia)
+        self.assertTrue(ler("LICENSE").startswith("MIT License"))
+
     def test_demonstracao_no_readme(self):
         guia = ler("README.md")
         self.assertIn('src="midia/lua.svg"', guia)

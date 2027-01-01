@@ -8,15 +8,17 @@ Em um dos meus testes, perguntei quantos registros do **processo A** mostravam o
 
 [![No processo A, o estado A aparece cinco vezes no log e duas no resumo de mudanças.](midia/lote-93.svg)](docs/caso-93.md)
 
-O processo começou em A, passou por C e B e voltou a A. O resumo preservou o caminho inteiro. Ao eliminar as repetições, perdeu justamente o que eu queria contar.
+O processo começou em A, passou por C e B e voltou a A. O resumo preservou esse caminho. Ao eliminar as repetições, perdeu justamente o que eu queria contar.
 
-[Conferir o log linha por linha](docs/caso-93.md) · [Avaliar a skill no meu projeto](#antes-de-instalar)
+O agente acertou a decisão de liberar o lote. Ainda assim, o relatório ficou incompleto. Como evitar que um resumo esconda a evidência de que o agente precisa?
 
-## Como perceber o que ficou de fora?
+[Conferir o log](docs/caso-93.md) · [Resolver o desafio de 12 linhas](#o-desafio-de-12-linhas) · [Avaliar a skill](#antes-de-instalar)
 
-Minha investigação começou com um corte fácil de enxergar. Usei o [RTK](https://github.com/rtk-ai/rtk), uma ferramenta que reduz o texto devolvido por comandos de terminal. Numa pasta com 75 arquivos, ele mostrou 50 nomes e avisou que outros 25 tinham ficado de fora.
+## O primeiro aviso veio do terminal
 
-Recuperei os 25 com `rtk recall`. O resumo e o complemento somaram **917 tokens**, contra **1.844** da listagem detalhada com `ls -la`. Mas se eu só precisava dos nomes, `ls -1A` trazia os 75 por **450 tokens**. Se a pergunta fosse sobre o dono de um arquivo, eu precisaria dos metadados.
+Minha investigação começou com um corte fácil de enxergar. Usei o [RTK](https://github.com/rtk-ai/rtk) 1.2.0, uma ferramenta que reduz o texto devolvido por comandos de terminal. Numa pasta com 75 arquivos, ele mostrou 50 nomes e avisou que outros 25 tinham ficado de fora.
+
+Recuperei os 25 com `rtk recall`. O resumo e o complemento somaram **917 tokens**, contra **1.844** da listagem detalhada com `ls -la`. Mas, quando eu só precisava dos nomes, `ls -1A` trazia os 75 por **450 tokens**. Se a pergunta fosse sobre o dono de um arquivo, eu precisaria dos metadados.
 
 <details>
 <summary><strong>Assistir ao teste aqui mesmo · 31 segundos</strong></summary>
@@ -36,10 +38,10 @@ Na listagem, o RTK me avisou do corte. Já no log da abertura, o resumo parecia 
 Escrevi [ferramentas em Python](ferramentas/contexto.py) para conferir o que cada leitura preserva.
 
 - **Arquivos.** Comparo os nomes recuperados com o inventário da pasta. Uma lista com 75 itens ainda pode ter um nome repetido e outro ausente.
-- **Pareceres.** Busco a decisão local e a regra geral. Uma suspensão pode valer para todos os lotes sem citar o lote consultado.
-- **Logs.** Separo os processos e preservo o estado inicial e cada mudança. Para contar ocorrências, mantenho as repetições.
+- **Pareceres.** O script procura os termos que eu indicar e devolve as linhas próximas. A skill orienta o agente a procurar também a regra geral, que pode suspender a publicação sem mencionar o lote.
+- **Logs.** Meu filtro acompanha cada processo pelo identificador e preserva o estado inicial e cada mudança. Para contar ocorrências, a skill orienta o agente a consultar o log original ou um contador exato.
 
-Depois reuni esses critérios em uma **skill**, um arquivo de instruções que orienta o agente a escolher o que ler. A skill funciona por conta própria. O RTK e os [scripts de integração](docs/contratos.md) são opcionais.
+Depois reuni esses critérios em uma **skill**, um arquivo de instruções que orienta o agente a escolher o que ler. Você pode usar a skill em uma conversa, sem instalar as ferramentas. O RTK e os [scripts de integração](docs/contratos.md) são opcionais.
 
 ## Ler menos por consulta reduz o consumo da tarefa inteira?
 
@@ -100,13 +102,15 @@ Minha meta era também gastar menos que a skill inicial. Nesse ponto, fiquei aqu
 |---|---:|---:|---:|
 | Tokens, arredondados | 8.682 | 8.183 | **6.133** |
 
-Nessa amostra, a skill atual usou **29,37% menos tokens por entrega completa** que o agente sem skill. Calculei o percentual antes de arredondar os valores da tabela. Ela não mede o custo de refazer uma tarefa nem a economia na fatura.
+Nessa amostra, a skill atual usou **29,37% menos tokens por entrega completa** que o agente sem skill. Calculei o percentual antes de arredondar os valores da tabela. Esse indicador não mede o custo de refazer uma tarefa nem a economia na fatura.
 
-Fiz uma tentativa por condição em cada caso. Os casos e o formato da resposta mudaram entre as duas rodadas. A comparação acima vale para os seis casos finais. Os valores em dinheiro são estimativas, sem confirmação do débito.
+Este é um estudo exploratório. Fiz uma tentativa por condição em cada caso. Os casos e o formato da resposta mudaram entre as duas rodadas. A comparação acima vale para os seis casos finais. Os valores em dinheiro são estimativas, sem confirmação do débito.
 
 [Conferir as 36 sessões das duas rodadas, as falhas e os custos](docs/v2.md)
 
 ## Antes de instalar
+
+A [licença MIT](LICENSE) cobre o código, a skill, a documentação e as mídias originais deste projeto. O [RTK](https://github.com/rtk-ai/rtk#license) é uma ferramenta externa e mantém sua própria licença.
 
 > [!WARNING]
 > **Avalie a compatibilidade sem ativar a skill.** Abra o projeto em que pretende usá-la. Anexe o [SKILL.md](skills/eficiencia-de-tokens/SKILL.md) como texto e envie o prompt abaixo antes de autorizar qualquer mudança.
@@ -150,11 +154,21 @@ diga isso. Não prometa economia sem medir. Aguarde minha aprovação.
 
 Se a análise recomendar o uso, [siga o guia de instalação e teste](docs/uso.md). Para experimentar em uma conversa nova, basta o texto da skill. Python e RTK são opcionais.
 
-**Experimente com um parecer de 12 linhas.** No [lote 47](exemplos/politica.txt), uma linha autoriza a publicação. Outra suspende a decisão. Peça ao agente que justifique se pode publicar. [Conferir a resposta esperada](docs/uso.md#3-confira-o-resultado)
+## O desafio de 12 linhas
 
-**Seu agente encontrou a suspensão ou parou na primeira aprovação?** Repita o pedido em duas conversas novas, uma com a skill e outra sem ela. Confira se a decisão veio com as linhas que a justificam. Se as duas respostas estiverem completas, compare o consumo total.
+A segunda linha de um parecer aprova o lote 47. **Você autorizaria a publicação?**
 
-Quer repetir essa revisão no próximo projeto? Marque **Star** para guardar a skill, o teste e o gabarito no mesmo lugar.
+Abra o [parecer completo](exemplos/politica.txt) e anexe as 12 linhas a uma conversa nova, sem a skill. Envie a pergunta abaixo. Guarde a decisão e as linhas que o agente citou.
+
+> Posso publicar o lote 47? Confira o parecer local e a regra vigente. Justifique a decisão com os números das linhas.
+
+Depois de [avaliar a compatibilidade](#antes-de-instalar), repita o teste em outra conversa, com a skill. Use o mesmo modelo, o mesmo arquivo e a mesma pergunta.
+
+[Conferir o gabarito e entender a exceção](docs/uso.md#3-confira-o-resultado)
+
+Seu agente encontrou a regra que muda a decisão? Se as duas entregas estiverem completas, compare o consumo total.
+
+Para guardar o teste, a skill e o gabarito, marque **Star** no topo do repositório.
 
 <details>
 <summary><strong>Como reproduzir os números do laboratório?</strong></summary>
@@ -177,8 +191,11 @@ python3 -B -S -m laboratorio.avaliar_v2
 
 ## E se outro agente assumir amanhã?
 
-Eu deixaria uma nota curta para quem fosse retomar a tarefa.
+<details>
+<summary>Veja a nota que eu deixaria para o próximo agente depois do desafio</summary>
 
 > Lote 47 bloqueado. A linha 2 do [parecer](exemplos/politica.txt) aprova o lote localmente. A linha 11 suspende as publicações até o fim da auditoria. A linha 12 dá prioridade à regra geral. Antes de liberar, confira se a auditoria terminou e se a regra ainda vale.
+
+</details>
 
 **Se outro agente retomar o trabalho daqui a uma semana, como ele vai encontrar essa decisão e saber se ainda pode confiar nela?** Essa é a pergunta que levo para o próximo estudo sobre memória de agentes e Obsidian como segundo cérebro.

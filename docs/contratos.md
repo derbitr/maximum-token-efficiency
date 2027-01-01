@@ -37,9 +37,11 @@ Os testes executam o adaptador com o texto de cada campo `entrada` abaixo. O cam
 | Diretório mudou | A comparação das duas listagens detectou conjuntos diferentes | Repita com uma cópia estável. Troca de conteúdo sob o mesmo nome passa despercebida |
 | Termo ausente | A busca literal não achou o trecho | Confira o termo e o documento de origem. A janela cobre duas linhas de cada lado |
 
+Quando a recuperação é bem-sucedida, `conferir` mantém o aviso do corte original e anexa as linhas recuperadas. O aviso registra a primeira leitura. Para obter uma lista de nomes sem marcadores, use `nomes`.
+
 ## Buscar trechos em arquivos grandes
 
-A busca literal lê o arquivo linha a linha e guarda a margem anterior e as linhas selecionadas. Janelas sobrepostas se unem. As comparações ignoram caixa e aceitam composições Unicode equivalentes. A saída conserva os caracteres originais e a posição das linhas. Se você exigir dois termos com `--tambem` e faltar um deles, o programa para sem imprimir uma resposta parcial.
+A busca literal lê o arquivo linha a linha. Por padrão, inclui até duas linhas antes e duas depois de cada ocorrência. Janelas sobrepostas se unem. As comparações ignoram caixa e aceitam composições Unicode equivalentes. A saída conserva os caracteres originais e a posição das linhas. Se você exigir dois termos com `--tambem` e faltar um deles, o programa para sem imprimir uma resposta parcial.
 
 Na raiz do pacote, rode `python3 -B -S -m laboratorio.medir_leitura`. O ensaio cria 100 mil linhas e procura duas ocorrências afastadas. Na [execução registrada](../resultados/leitura.json), o pico de alocações do Python ficou em 14.389.325 bytes ao materializar o texto e separá-lo em linhas, contra 26.610 bytes na leitura progressiva. Os dois caminhos entregaram as mesmas dez linhas. A medida usa `tracemalloc` e varia por máquina e versão. Não representa memória total do processo, tempo de execução ou custo de uma IA. Quando quase todas as linhas correspondem à busca, o próprio resultado pode crescer até o tamanho do documento.
 

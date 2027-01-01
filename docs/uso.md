@@ -23,7 +23,7 @@ As notas orientam a revisão humana. Uma alteração simples pode ser destrutiva
 
 **Sem instalação.** Abra uma conversa nova. Cole o texto aprovado como instrução apenas para essa sessão. Passe a tarefa do passo 3. Ao encerrar a conversa, descarte a instrução temporária.
 
-**Em um cliente com suporte a skills.** Localize o diretório de skills que o cliente lê para o projeto ou perfil de teste. Cada cliente escolhe esse diretório. A partir dele, a estrutura é esta:
+**Em um cliente com suporte a skills.** Localize o diretório de skills que o cliente lê para o projeto ou perfil de teste. Cada cliente escolhe esse diretório. Dentro desse diretório, mantenha esta estrutura.
 
 ```text
 eficiencia-de-tokens/
@@ -35,7 +35,9 @@ eficiencia-de-tokens/
 3. Recarregue as instruções do cliente ou inicie uma sessão nova. Confira na lista de skills, quando disponível, se `eficiencia-de-tokens` aparece uma única vez. Selecione-a para o teste.
 4. Para desfazer, desative a skill no perfil de teste, retire apenas a pasta adicionada e abra outra sessão. Se você adaptou uma regra existente, restaure a cópia anterior.
 
-Instale apenas a pasta indicada acima. Os arquivos em `experimento/` permitem reproduzir os testes. A skill inicial consumiu menos tokens no teste final. Escolhi a skill atual porque o agente preencheu todos os campos nos seis casos. [Veja como a regra mudou entre os testes](v2.md). Para comparar versões com o mesmo identificador, use sessões separadas e o mesmo pedido.
+Ao compartilhar a skill ou uma adaptação, inclua o aviso de autoria e o texto da [licença MIT](../LICENSE).
+
+Instale apenas a pasta indicada acima. Os arquivos em `experimento/` permitem reproduzir os testes. [Veja como a regra mudou entre os testes](v2.md). Para comparar versões com o mesmo identificador, use sessões separadas e o mesmo pedido.
 
 ## 3. Confira o resultado
 
@@ -73,7 +75,7 @@ O primeiro recorte termina na linha 4. O segundo inclui as linhas 11 e 12. O scr
 | Listar nomes, buscar trechos ou filtrar eventos | [ferramentas/contexto.py](../ferramentas/contexto.py) e [ferramentas/dados_json.py](../ferramentas/dados_json.py) juntos | Python 3.10 ou superior, biblioteca padrão |
 | Propor comandos em JSON | [ferramentas/adaptador.py](../ferramentas/adaptador.py) e [ferramentas/dados_json.py](../ferramentas/dados_json.py) juntos | Python 3.10 ou superior. Só o modo `--codex` consulta o hook do RTK |
 | Consultar a amostra com `ferramentas/contexto.py demo` | Os dois arquivos de leitura e [resultados/medidas.json](../resultados/medidas.json) no caminho original | Python, sem rede |
-| Usar `triagem` ou conferir a recuperação do RTK | Os dois arquivos de leitura e o executável RTK no PATH | `conferir` usa JSONL se o RTK falhar. `triagem` exige o executável |
+| Usar `triagem` ou conferir a recuperação do RTK | Os dois arquivos de leitura e o executável RTK no PATH (versão testada 1.2.0) | `conferir` usa JSONL se o RTK falhar. `triagem` exige o executável |
 | Explorar os painéis | Abra o HTML escolhido no navegador | Os dados estão embutidos. Mantenha a pasta inteira para seguir os links locais |
 | Reproduzir ou auditar o estudo | Extraia o pacote completo | Consulte [o laboratório](laboratorio.md) para as dependências de cada etapa |
 
